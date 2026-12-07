@@ -23,6 +23,10 @@
       --tech-andrew-bg: rgba(56, 189, 248, 0.15);
       --tech-cole: #a78bfa;
       --tech-cole-bg: rgba(167, 139, 250, 0.16);
+      --tech-karla: #fb7185;
+      --tech-karla-bg: rgba(251, 113, 133, 0.16);
+      --tech-gabriel: #34d399;
+      --tech-gabriel-bg: rgba(52, 211, 153, 0.16);
       --status-overdue: #ef4444;
       --status-overdue-bg: rgba(239, 68, 68, 0.14);
       --status-today: #f59e0b;
@@ -55,6 +59,10 @@
       --tech-andrew-bg: rgba(2, 132, 199, 0.12);
       --tech-cole: #7c3aed;
       --tech-cole-bg: rgba(124, 58, 237, 0.12);
+      --tech-karla: #e11d48;
+      --tech-karla-bg: rgba(225, 29, 72, 0.12);
+      --tech-gabriel: #059669;
+      --tech-gabriel-bg: rgba(5, 150, 105, 0.12);
       --status-overdue: #dc2626;
       --status-overdue-bg: rgba(220, 38, 38, 0.11);
       --status-today: #d97706;
@@ -184,7 +192,7 @@
     }
 
     .shop-room-box input {
-      width: 112px;
+      width: 105px;
       background: transparent;
       border: none;
       color: var(--text-primary);
@@ -201,33 +209,44 @@
       border-radius: 999px;
       padding: 3px;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .active-tech-switch span {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
       font-weight: 700;
-      padding: 0 8px;
+      padding: 0 7px;
       text-transform: uppercase;
     }
 
     .tech-toggle-opt {
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       background: transparent;
       color: var(--text-secondary);
     }
 
-    .tech-toggle-opt.active-andrew {
+    .tech-toggle-opt.active-Andrew {
       background: var(--tech-andrew-bg);
       color: var(--tech-andrew);
     }
 
-    .tech-toggle-opt.active-cole {
+    .tech-toggle-opt.active-Cole {
       background: var(--tech-cole-bg);
       color: var(--tech-cole);
+    }
+
+    .tech-toggle-opt.active-Karla {
+      background: var(--tech-karla-bg);
+      color: var(--tech-karla);
+    }
+
+    .tech-toggle-opt.active-Gabriel {
+      background: var(--tech-gabriel-bg);
+      color: var(--tech-gabriel);
     }
 
     /* Primary App Mode Tabs */
@@ -667,6 +686,18 @@
       border-color: rgba(167, 139, 250, 0.35);
     }
 
+    .tech-Karla {
+      background: var(--tech-karla-bg);
+      color: var(--tech-karla);
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+
+    .tech-Gabriel {
+      background: var(--tech-gabriel-bg);
+      color: var(--tech-gabriel);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
     .tech-Either {
       background: var(--accent-brass-dim);
       color: var(--accent-brass);
@@ -734,15 +765,26 @@
     }
 
     /* =========================================
-       INVENTORY TAB STYLES
+       INVENTORY TAB STYLES & DRAGGABLE TABS
        ========================================= */
+    .inv-category-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
     .inv-category-bar {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 16px;
+      padding: 4px 2px 10px;
+      margin-bottom: 12px;
       scrollbar-width: thin;
+      align-items: center;
+      position: relative;
     }
 
     .inv-cat-tab {
@@ -755,12 +797,29 @@
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-x;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .inv-cat-tab.active {
       background: var(--accent-brass);
       color: var(--accent-brass-text);
       border-color: var(--accent-brass);
+    }
+
+    .inv-cat-tab.dragging-tab {
+      opacity: 0.95;
+      transform: scale(1.07) translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      border-color: var(--accent-brass);
+      z-index: 25;
+      cursor: grabbing;
+    }
+
+    .inv-cat-tab.drag-over-tab {
+      border-left: 4px solid var(--accent-brass);
     }
 
     .inv-cat-tab.add-cat {
@@ -1221,17 +1280,17 @@
     .signoff-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 10px;
       margin: 16px 0;
     }
 
     .signoff-btn {
-      padding: 18px 14px;
+      padding: 16px 12px;
       border-radius: var(--radius-md);
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       justify-content: center;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       border: 2px solid var(--border);
       background: var(--bg-primary);
       color: var(--text-primary);
@@ -1249,8 +1308,20 @@
       background: var(--tech-cole-bg);
     }
 
+    .signoff-btn.karla:hover,
+    .signoff-btn.karla.recommended {
+      border-color: var(--tech-karla);
+      background: var(--tech-karla-bg);
+    }
+
+    .signoff-btn.gabriel:hover,
+    .signoff-btn.gabriel.recommended {
+      border-color: var(--tech-gabriel);
+      background: var(--tech-gabriel-bg);
+    }
+
     .signoff-sub {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 500;
       color: var(--text-secondary);
     }
@@ -1322,10 +1393,12 @@
           <button type="button" class="btn-ghost" style="padding:4px 7px; font-size:0.74rem;" id="applyShopIdBtn">Sync</button>
         </div>
 
-        <div class="active-tech-switch" title="Select who is currently active on this device">
+        <div class="active-tech-switch" id="activeTechSwitch" title="Select who is currently active on this device">
           <span>Active:</span>
-          <button type="button" class="tech-toggle-opt active-andrew" id="activeAndrewBtn">Andrew</button>
-          <button type="button" class="tech-toggle-opt" id="activeColeBtn">Cole</button>
+          <button type="button" class="tech-toggle-opt active-Andrew" data-tech="Andrew">Andrew</button>
+          <button type="button" class="tech-toggle-opt" data-tech="Cole">Cole</button>
+          <button type="button" class="tech-toggle-opt" data-tech="Karla">Karla</button>
+          <button type="button" class="tech-toggle-opt" data-tech="Gabriel">Gabriel</button>
         </div>
 
         <button class="btn-secondary" id="themeToggleBtn" title="Switch Light / Dark Theme">☀️ Light</button>
@@ -1391,6 +1464,8 @@
             <button class="pill active" data-tech="ALL">All Team</button>
             <button class="pill" data-tech="Andrew">Andrew</button>
             <button class="pill" data-tech="Cole">Cole</button>
+            <button class="pill" data-tech="Karla">Karla</button>
+            <button class="pill" data-tech="Gabriel">Gabriel</button>
             <button class="pill" data-tech="Either">Either / Shared</button>
           </div>
 
@@ -1448,6 +1523,9 @@
         </div>
       </div>
 
+      <div class="inv-category-header-row">
+        <span>Instrument Tabs (Hold &amp; drag left/right to reorder)</span>
+      </div>
       <div class="inv-category-bar" id="invCategoryBar"></div>
 
       <div class="inv-controls-bar">
@@ -1484,12 +1562,14 @@
       <div class="composer-card">
         <form id="noteForm">
           <div class="composer-top">
-            <div class="form-group" style="margin:0; min-width:160px;">
+            <div class="form-group" style="margin:0; min-width:170px;">
               <label for="noteToSelect">For / Tag</label>
               <select id="noteToSelect">
-                <option value="Cole">For Cole</option>
+                <option value="Either">Whole Shop / Team</option>
                 <option value="Andrew">For Andrew</option>
-                <option value="Either">Both / Whole Shop</option>
+                <option value="Cole">For Cole</option>
+                <option value="Karla">For Karla</option>
+                <option value="Gabriel">For Gabriel</option>
               </select>
             </div>
             <div class="form-group" style="margin:0; flex:1; min-width:200px;">
@@ -1518,6 +1598,8 @@
             <button type="button" class="pill active" data-notefilter="active">All Open Notes</button>
             <button type="button" class="pill" data-notefilter="for-Andrew">For Andrew</button>
             <button type="button" class="pill" data-notefilter="for-Cole">For Cole</button>
+            <button type="button" class="pill" data-notefilter="for-Karla">For Karla</button>
+            <button type="button" class="pill" data-notefilter="for-Gabriel">For Gabriel</button>
             <button type="button" class="pill" data-notefilter="resolved">Completed / History</button>
           </div>
         </div>
@@ -1529,17 +1611,25 @@
 
   <!-- Tech Sign-Off Modal for Duties -->
   <div class="modal-backdrop" id="signoffModalBackdrop">
-    <div class="modal" style="max-width: 400px; text-align: center;">
+    <div class="modal" style="max-width: 430px; text-align: center;">
       <h2 style="margin-bottom: 6px;">Who Completed This Duty?</h2>
       <p id="signoffDutyName" style="color: var(--text-secondary); font-size: 0.92rem; margin-top: 0;"></p>
       <div class="signoff-grid">
-        <button type="button" class="signoff-btn andrew" id="confirmAndrewBtn">
+        <button type="button" class="signoff-btn andrew" data-signoff="Andrew">
           <span>Andrew</span>
-          <span class="signoff-sub">Lead Tech</span>
+          <span class="signoff-sub">Technician</span>
         </button>
-        <button type="button" class="signoff-btn cole" id="confirmColeBtn">
+        <button type="button" class="signoff-btn cole" data-signoff="Cole">
           <span>Cole</span>
-          <span class="signoff-sub">Apprentice</span>
+          <span class="signoff-sub">Technician</span>
+        </button>
+        <button type="button" class="signoff-btn karla" data-signoff="Karla">
+          <span>Karla</span>
+          <span class="signoff-sub">Technician</span>
+        </button>
+        <button type="button" class="signoff-btn gabriel" data-signoff="Gabriel">
+          <span>Gabriel</span>
+          <span class="signoff-sub">Technician</span>
         </button>
       </div>
       <button type="button" class="btn-secondary" id="cancelSignoffBtn" style="width: 100%; justify-content: center;">Cancel</button>
@@ -1561,9 +1651,11 @@
           <div class="form-group">
             <label for="dutyTech">Assigned To</label>
             <select id="dutyTech">
-              <option value="Either">Either (Andrew or Cole)</option>
+              <option value="Either">Either / Shared Team</option>
               <option value="Andrew">Andrew</option>
               <option value="Cole">Cole</option>
+              <option value="Karla">Karla</option>
+              <option value="Gabriel">Gabriel</option>
             </select>
           </div>
           <div class="form-group">
@@ -1743,6 +1835,8 @@
       appId: "1:603924682072:web:eb5d3341829f1e9cc5c12d"
     };
 
+    const TECH_ROSTER = ['Andrew', 'Cole', 'Karla', 'Gabriel'];
+
     const STORAGE_KEY = 'benchcheck_duties_v6';
     const LOG_KEY = 'benchcheck_logs_v6';
     const INV_CATS_KEY = 'benchcheck_inv_cats_v6';
@@ -1855,8 +1949,11 @@
         'Flute',
         'Clarinet',
         'Saxophone',
-        'Oboe / Bassoon',
-        'Brass',
+        'Oboe',
+        'Bassoon',
+        'Trumpet',
+        'Trombone',
+        'Tuba',
         'Marching Brass',
         'Universal / Supplies'
       ];
@@ -1867,8 +1964,11 @@
         'Flute': ['Yamaha', 'Gemeinhardt', 'Armstrong', 'Haynes', 'Powell', 'Pearl'],
         'Clarinet': ['Buffet Crampon', 'Yamaha', 'Selmer', 'Leblanc', 'Backun'],
         'Saxophone': ['Yamaha', 'Selmer Paris', 'Yanagisawa', 'Keilwerth', 'Cannonball'],
-        'Oboe / Bassoon': ['Fox', 'Loree', 'Yamaha', 'Rigoutat', 'Schreiber'],
-        'Brass': ['Bach', 'Yamaha', 'Conn', 'King', 'Holton', 'Getzen', 'Schilke'],
+        'Oboe': ['Lorée', 'Fox', 'Yamaha', 'Rigoutat', 'Marigaux', 'Howarth'],
+        'Bassoon': ['Fox', 'Heckel', 'Schreiber', 'Moosmann', 'Püchner', 'Yamaha'],
+        'Trumpet': ['Bach', 'Yamaha', 'Schilke', 'Getzen', 'Conn', 'King', 'Holton'],
+        'Trombone': ['Bach', 'Conn', 'Yamaha', 'King', 'Edwards', 'Getzen', 'Courtois'],
+        'Tuba': ['Miraphone', 'Yamaha', 'Meinl Weston', 'Besson', 'King', 'Conn', 'B&S', 'Eastman'],
         'Marching Brass': ['Yamaha', 'King', 'Jupiter', 'Dynasty', 'Kanstul'],
         'Universal / Supplies': ['Ferree’s Tools', 'MusicMedic', 'Valentino', 'Hetman']
       };
@@ -1879,9 +1979,11 @@
         { id: 'p-101', category: 'Flute', brand: 'Yamaha', itemNum: 'YFL-PS01', desc: 'Headjoint Cork Assembly (Standard)', cost: 4.50, qty: 14, minQty: 4, note: 'Fits YFL-222 / 362 / 462' },
         { id: 'p-201', category: 'Clarinet', brand: 'Buffet Crampon', itemNum: 'BC-R13-NS', desc: 'Blue Steel Needle Spring Assortment (0.6mm–0.9mm)', cost: 1.40, qty: 35, minQty: 10, note: 'R13 / E11 posts' },
         { id: 'p-301', category: 'Saxophone', brand: 'Yamaha', itemNum: 'YAS-NS08', desc: 'Neck Receiver Tension Screw (Lacquer)', cost: 3.40, qty: 12, minQty: 4, note: 'YAS-26 / 480 / 62' },
-        { id: 'p-401', category: 'Oboe / Bassoon', brand: 'Fox', itemNum: 'FOX-WK11', desc: 'Bassoon Whisper Key Bridge Cork', cost: 2.60, qty: 7, minQty: 3, note: 'Models 220 / 240 / Renard' },
-        { id: 'p-501', category: 'Brass', brand: 'Bach', itemNum: 'B36-VG', desc: 'Stradivarius Monel Valve Guide (White Nylon)', cost: 2.25, qty: 24, minQty: 6, note: '180S37 / 42B' },
-        { id: 'p-504', category: 'Brass', brand: 'Conn', itemNum: 'CON-88H-B', desc: '88H Trombone Rotor Bumper Neoprene', cost: 1.90, qty: 2, minQty: 4, note: 'F-attachment stop arm' },
+        { id: 'p-401', category: 'Oboe', brand: 'Lorée', itemNum: 'LOR-OCT-P', desc: 'Oboe Octave Vent Pip / Tube', cost: 4.20, qty: 8, minQty: 3, note: 'Royal / AK bore' },
+        { id: 'p-402', category: 'Bassoon', brand: 'Fox', itemNum: 'FOX-WK11', desc: 'Bassoon Whisper Key Bridge Cork', cost: 2.60, qty: 7, minQty: 3, note: 'Models 220 / 240 / Renard' },
+        { id: 'p-501', category: 'Trumpet', brand: 'Bach', itemNum: 'B36-VG', desc: 'Stradivarius Monel Valve Guide (White Nylon)', cost: 2.25, qty: 24, minQty: 6, note: '180S37 / 180S43' },
+        { id: 'p-504', category: 'Trombone', brand: 'Conn', itemNum: 'CON-88H-B', desc: '88H Trombone Rotor Bumper Neoprene', cost: 1.90, qty: 2, minQty: 4, note: 'F-attachment stop arm' },
+        { id: 'p-508', category: 'Tuba', brand: 'Miraphone', itemNum: 'MIR-186-L', desc: 'Rotary Valve Ball Joint Linkage Assembly', cost: 11.50, qty: 6, minQty: 2, note: '186 / 188 / 191 rotary models' },
         { id: 'p-601', category: 'Marching Brass', brand: 'Yamaha', itemNum: 'YMP-204M-B', desc: 'Marching Mellophone 3rd Slide Stop Rod Nut', cost: 3.80, qty: 8, minQty: 3, note: 'YMP-204MS' },
         { id: 'p-701', category: 'Universal / Supplies', brand: 'Ferree’s Tools', itemNum: 'FER-G12', desc: 'Natural Sheet Cork 1/16" (1.6mm) 4x6 Sheet', cost: 3.25, qty: 10, minQty: 3, note: 'Tenon & key cork stock' }
       ];
@@ -1908,6 +2010,57 @@
     }
 
     /* =========================================================
+       MIGRATION HELPER (UPGRADES OLD "BRASS" / "OBOE / BASSOON")
+       ========================================================= */
+    function migrateLegacyCategories() {
+      let changed = false;
+      const defaults = getDefaultBrandsByCategory();
+
+      if (invCategories.includes('Oboe / Bassoon')) {
+        const idx = invCategories.indexOf('Oboe / Bassoon');
+        invCategories.splice(idx, 1, 'Oboe', 'Bassoon');
+        const oldBrands = invBrandsByCat['Oboe / Bassoon'] || [];
+        invBrandsByCat['Oboe'] = Array.from(new Set([...(invBrandsByCat['Oboe'] || defaults['Oboe']), ...oldBrands]));
+        invBrandsByCat['Bassoon'] = Array.from(new Set([...(invBrandsByCat['Bassoon'] || defaults['Bassoon']), ...oldBrands]));
+        delete invBrandsByCat['Oboe / Bassoon'];
+        invParts.forEach(p => {
+          if (p.category === 'Oboe / Bassoon') {
+            p.category = /oboe|lor[eé]e|marigaux|rigoutat|howarth/i.test(`${p.brand} ${p.desc}`) ? 'Oboe' : 'Bassoon';
+          }
+        });
+        changed = true;
+      }
+
+      if (invCategories.includes('Brass')) {
+        const idx = invCategories.indexOf('Brass');
+        invCategories.splice(idx, 1, 'Trumpet', 'Trombone', 'Tuba');
+        const oldBrands = invBrandsByCat['Brass'] || [];
+        invBrandsByCat['Trumpet'] = Array.from(new Set([...(invBrandsByCat['Trumpet'] || defaults['Trumpet']), ...oldBrands]));
+        invBrandsByCat['Trombone'] = Array.from(new Set([...(invBrandsByCat['Trombone'] || defaults['Trombone']), ...oldBrands]));
+        invBrandsByCat['Tuba'] = Array.from(new Set([...(invBrandsByCat['Tuba'] || defaults['Tuba']), ...oldBrands]));
+        delete invBrandsByCat['Brass'];
+        invParts.forEach(p => {
+          if (p.category === 'Brass') {
+            const text = `${p.brand} ${p.desc} ${p.note || ''}`;
+            if (/tuba|miraphone|meinl|besson|sousaphone|186/i.test(text)) p.category = 'Tuba';
+            else if (/trombone|88h|42b|rotor|edwards|courtois/i.test(text)) p.category = 'Trombone';
+            else p.category = 'Trumpet';
+          }
+        });
+        changed = true;
+      }
+
+      ['Oboe', 'Bassoon', 'Trumpet', 'Trombone', 'Tuba'].forEach(cat => {
+        if (!invBrandsByCat[cat] || invBrandsByCat[cat].length === 0) {
+          invBrandsByCat[cat] = [...defaults[cat]];
+          changed = true;
+        }
+      });
+
+      return changed;
+    }
+
+    /* =========================================================
        STATE & FIRESTORE SYNC ENGINE
        ========================================================= */
     let duties = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || getDefaultDuties();
@@ -1918,9 +2071,12 @@
     let invLogs = JSON.parse(localStorage.getItem(INV_LOGS_KEY) || '[]');
     let shopNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || 'null') || getDefaultNotes();
 
+    migrateLegacyCategories();
+
     let soundEnabled = localStorage.getItem(SOUND_KEY) !== 'false';
     let isLightTheme = localStorage.getItem(THEME_KEY) === 'light';
     let activeTech = localStorage.getItem(ACTIVE_TECH_KEY) || 'Andrew';
+    if (!TECH_ROSTER.includes(activeTech)) activeTech = 'Andrew';
     let shopId = (localStorage.getItem(SHOP_ID_KEY) || 'HH-SHOP-01').trim().toUpperCase();
 
     document.getElementById('shopIdInput').value = shopId;
@@ -1979,12 +2135,14 @@
       if (Array.isArray(payload.logs)) logs = payload.logs;
       if (Array.isArray(payload.invCategories) && payload.invCategories.length) {
         invCategories = payload.invCategories;
-        if (!invCategories.includes(activeInvCategory)) activeInvCategory = invCategories[0];
       }
       if (payload.invBrandsByCat) invBrandsByCat = payload.invBrandsByCat;
       if (Array.isArray(payload.invParts)) invParts = payload.invParts;
       if (Array.isArray(payload.invLogs)) invLogs = payload.invLogs;
       if (Array.isArray(payload.shopNotes)) shopNotes = payload.shopNotes;
+
+      const didMigrate = migrateLegacyCategories();
+      if (!invCategories.includes(activeInvCategory)) activeInvCategory = invCategories[0];
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(duties));
       localStorage.setItem(LOG_KEY, JSON.stringify(logs));
@@ -1997,6 +2155,10 @@
       renderDuties();
       renderInventory();
       renderNotes();
+
+      if (didMigrate && db) {
+        setDoc(getShopDocRef(), serializeShopState(), { merge: true }).catch(() => {});
+      }
     }
 
     async function saveAllState() {
@@ -2072,22 +2234,18 @@
        ACTIVE TECH, THEME & SOUND
        ========================================================= */
     function updateActiveTechUI() {
-      document.getElementById('activeAndrewBtn').className =
-        'tech-toggle-opt' + (activeTech === 'Andrew' ? ' active-andrew' : '');
-      document.getElementById('activeColeBtn').className =
-        'tech-toggle-opt' + (activeTech === 'Cole' ? ' active-cole' : '');
+      document.querySelectorAll('#activeTechSwitch .tech-toggle-opt').forEach(btn => {
+        const t = btn.dataset.tech;
+        btn.className = 'tech-toggle-opt' + (activeTech === t ? ` active-${t}` : '');
+      });
       document.getElementById('noteAuthorLabel').textContent = activeTech;
     }
     updateActiveTechUI();
 
-    document.getElementById('activeAndrewBtn').addEventListener('click', () => {
-      activeTech = 'Andrew';
-      localStorage.setItem(ACTIVE_TECH_KEY, activeTech);
-      updateActiveTechUI();
-    });
-
-    document.getElementById('activeColeBtn').addEventListener('click', () => {
-      activeTech = 'Cole';
+    document.getElementById('activeTechSwitch').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tech-toggle-opt');
+      if (!btn) return;
+      activeTech = btn.dataset.tech;
       localStorage.setItem(ACTIVE_TECH_KEY, activeTech);
       updateActiveTechUI();
     });
@@ -2184,7 +2342,7 @@
             <div class="badge-row" style="margin-bottom:4px;">
               ${n.pinned ? `<span class="status-badge" style="background:var(--accent-brass-dim); color:var(--accent-brass);">📌 Pinned</span>` : ''}
               <span class="tech-pill tech-${escapeHtml(n.author)}" style="cursor:default;">From ${escapeHtml(n.author)}</span>
-              <span class="category-tag">To: ${n.forTech === 'Either' ? 'Andrew & Cole' : escapeHtml(n.forTech)}</span>
+              <span class="category-tag">To: ${n.forTech === 'Either' ? 'Whole Shop' : escapeHtml(n.forTech)}</span>
               <span style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(n.createdAt)}</span>
             </div>
             ${n.title ? `<div style="font-weight:800; font-size:0.94rem;">${escapeHtml(n.title)}</div>` : ''}
@@ -2359,7 +2517,7 @@
                 <div class="badge-row">
                   <span class="status-badge">${d.status.label}</span>
                   <button class="tech-pill tech-${escapeHtml(assigned)}" onclick="cycleTech('${d.id}')" title="Tap to switch assigned tech">
-                    👤 ${assigned === 'Either' ? 'Andrew / Cole' : escapeHtml(assigned)}
+                    👤 ${assigned === 'Either' ? 'Shared Team' : escapeHtml(assigned)}
                   </button>
                   <span class="category-tag">${escapeHtml(d.category)}</span>
                 </div>
@@ -2423,7 +2581,7 @@
     window.cycleTech = function(id) {
       const duty = duties.find(d => d.id === id);
       if (!duty) return;
-      const order = ['Andrew', 'Cole', 'Either'];
+      const order = [...TECH_ROSTER, 'Either'];
       duty.tech = order[(order.indexOf(duty.tech || 'Either') + 1) % order.length];
       saveAllState();
       renderDuties();
@@ -2435,8 +2593,11 @@
       if (!duty) return;
       pendingCompleteId = id;
       document.getElementById('signoffDutyName').textContent = duty.title;
-      document.getElementById('confirmAndrewBtn').classList.toggle('recommended', duty.tech === 'Andrew' || (duty.tech === 'Either' && activeTech === 'Andrew'));
-      document.getElementById('confirmColeBtn').classList.toggle('recommended', duty.tech === 'Cole' || (duty.tech === 'Either' && activeTech === 'Cole'));
+      document.querySelectorAll('#signoffModalBackdrop .signoff-btn').forEach(btn => {
+        const who = btn.dataset.signoff;
+        const isRec = duty.tech === who || (duty.tech === 'Either' && activeTech === who);
+        btn.classList.toggle('recommended', isRec);
+      });
       signoffModal.classList.add('open');
     };
 
@@ -2482,16 +2643,13 @@
       showToast(`${completedBy} completed "${duty.title}" — next due ${formatDisplayDate(duty.nextDue)}`, true);
     }
 
-    document.getElementById('confirmAndrewBtn').addEventListener('click', () => {
-      signoffModal.classList.remove('open');
-      if (pendingCompleteId) finalizeCompleteDuty(pendingCompleteId, 'Andrew');
-      pendingCompleteId = null;
-    });
-
-    document.getElementById('confirmColeBtn').addEventListener('click', () => {
-      signoffModal.classList.remove('open');
-      if (pendingCompleteId) finalizeCompleteDuty(pendingCompleteId, 'Cole');
-      pendingCompleteId = null;
+    document.querySelectorAll('#signoffModalBackdrop .signoff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const who = btn.dataset.signoff;
+        signoffModal.classList.remove('open');
+        if (pendingCompleteId && who) finalizeCompleteDuty(pendingCompleteId, who);
+        pendingCompleteId = null;
+      });
     });
 
     document.getElementById('cancelSignoffBtn').addEventListener('click', () => {
@@ -2666,8 +2824,95 @@
     });
 
     /* =========================================================
-       VIEW 2: PARTS INVENTORY
+       VIEW 2: PARTS INVENTORY + TAP-AND-HOLD DRAG REORDERING
        ========================================================= */
+    let tabDragState = {
+      holdTimer: null,
+      active: false,
+      draggedCat: null,
+      draggedEl: null,
+      startX: 0,
+      lastClientX: 0,
+      justDragged: false
+    };
+
+    function setupDraggableInstrumentTabs() {
+      const catBar = document.getElementById('invCategoryBar');
+      const tabs = Array.from(catBar.querySelectorAll('.inv-cat-tab[data-invcat]'));
+
+      tabs.forEach(tab => {
+        tab.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          clearTimeout(tabDragState.holdTimer);
+          tabDragState.startX = e.clientX;
+          tabDragState.lastClientX = e.clientX;
+          tabDragState.draggedCat = tab.dataset.invcat;
+          tabDragState.draggedEl = tab;
+
+          tabDragState.holdTimer = setTimeout(() => {
+            tabDragState.active = true;
+            tabDragState.justDragged = true;
+            tab.classList.add('dragging-tab');
+            try { tab.setPointerCapture(e.pointerId); } catch (_) {}
+            if (navigator.vibrate) navigator.vibrate(25);
+          }, 260);
+        });
+
+        tab.addEventListener('pointermove', (e) => {
+          if (!tabDragState.active) {
+            if (Math.abs(e.clientX - tabDragState.startX) > 10) {
+              clearTimeout(tabDragState.holdTimer);
+            }
+            return;
+          }
+          e.preventDefault();
+          const dx = e.clientX - tabDragState.startX;
+          tab.style.transform = `translateX(${dx}px) scale(1.07) translateY(-2px)`;
+
+          const allTabs = Array.from(catBar.querySelectorAll('.inv-cat-tab[data-invcat]'));
+          allTabs.forEach(t => t.classList.remove('drag-over-tab'));
+
+          for (const other of allTabs) {
+            if (other === tab) continue;
+            const rect = other.getBoundingClientRect();
+            const midX = rect.left + rect.width / 2;
+            if (e.clientX >= rect.left && e.clientX <= rect.right) {
+              const fromIdx = invCategories.indexOf(tabDragState.draggedCat);
+              const toIdx = invCategories.indexOf(other.dataset.invcat);
+              if (fromIdx !== -1 && toIdx !== -1 && fromIdx !== toIdx) {
+                const [moved] = invCategories.splice(fromIdx, 1);
+                invCategories.splice(toIdx, 0, moved);
+                if (e.clientX < midX) {
+                  catBar.insertBefore(tab, other);
+                } else {
+                  catBar.insertBefore(tab, other.nextSibling);
+                }
+                tabDragState.startX = e.clientX;
+                tab.style.transform = `scale(1.07) translateY(-2px)`;
+              }
+              break;
+            }
+          }
+        });
+
+        const endTabDrag = () => {
+          clearTimeout(tabDragState.holdTimer);
+          if (tabDragState.active) {
+            tabDragState.active = false;
+            tab.classList.remove('dragging-tab');
+            tab.style.transform = '';
+            catBar.querySelectorAll('.inv-cat-tab').forEach(t => t.classList.remove('drag-over-tab'));
+            saveAllState();
+            showToast('Updated instrument tab order', false);
+            setTimeout(() => { tabDragState.justDragged = false; }, 120);
+          }
+        };
+
+        tab.addEventListener('pointerup', endTabDrag);
+        tab.addEventListener('pointercancel', endTabDrag);
+      });
+    }
+
     function renderInventory() {
       const totalSkus = invParts.length;
       let totalUnits = 0;
@@ -2698,6 +2943,8 @@
           </button>
         `;
       }).join('') + `<button type="button" class="inv-cat-tab add-cat" id="addCategoryTabBtn">+ Instrument Tab</button>`;
+
+      setupDraggableInstrumentTabs();
 
       document.getElementById('invLowOnlyBtn').classList.toggle('active', invLowOnly);
 
@@ -2943,6 +3190,7 @@
     };
 
     document.getElementById('invCategoryBar').addEventListener('click', (e) => {
+      if (tabDragState.justDragged) return;
       const tabBtn = e.target.closest('.inv-cat-tab');
       if (!tabBtn) return;
       if (tabBtn.id === 'addCategoryTabBtn') {
@@ -3126,15 +3374,17 @@
         .filter(n => {
           if (noteFilter === 'active') return !n.resolved;
           if (noteFilter === 'resolved') return !!n.resolved;
-          if (noteFilter === 'for-Andrew') return !n.resolved && (n.forTech === 'Andrew' || n.forTech === 'Either');
-          if (noteFilter === 'for-Cole') return !n.resolved && (n.forTech === 'Cole' || n.forTech === 'Either');
+          if (noteFilter.startsWith('for-')) {
+            const target = noteFilter.replace('for-', '');
+            return !n.resolved && (n.forTech === target || n.forTech === 'Either');
+          }
           return true;
         })
         .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
       const grid = document.getElementById('notesGrid');
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">No notes in this view. Use the box above to leave a note for Andrew or Cole.</div>`;
+        grid.innerHTML = `<div class="empty-state">No notes in this view. Use the box above to leave a note for the team.</div>`;
         return;
       }
 
@@ -3149,7 +3399,7 @@
                     ? `<span class="status-badge" style="background:var(--bg-meta); color:var(--text-secondary); border:1px solid var(--border);">Dismissed from Home</span>`
                     : `<span class="status-badge" style="background:var(--status-today-bg); color:var(--status-today);">Showing on Home</span>`)}
               <span class="tech-pill tech-${escapeHtml(n.author)}" style="cursor:default;">From ${escapeHtml(n.author)}</span>
-              <span class="category-tag">To: ${n.forTech === 'Either' ? 'Andrew & Cole' : escapeHtml(n.forTech)}</span>
+              <span class="category-tag">To: ${n.forTech === 'Either' ? 'Whole Shop' : escapeHtml(n.forTech)}</span>
             </div>
             ${n.title ? `<h3 class="duty-title" style="margin-bottom:6px;">${escapeHtml(n.title)}</h3>` : ''}
             <p class="note-body">${escapeHtml(n.body)}</p>
