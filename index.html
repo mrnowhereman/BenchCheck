@@ -1263,6 +1263,144 @@
       flex-wrap: wrap;
     }
 
+    /* =========================================
+       HOW TO MANUAL & SHOP SUPPLIES STYLES
+       ========================================= */
+    .manual-subnav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      background: var(--bg-secondary);
+      padding: 10px 12px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+    }
+
+    .manual-subtab {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .manual-subtab.active {
+      background: var(--accent-brass);
+      color: var(--accent-brass-text);
+      border-color: var(--accent-brass);
+    }
+
+    .manual-subview {
+      display: none;
+    }
+
+    .manual-subview.active {
+      display: block;
+    }
+
+    .manual-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .manual-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .manual-card-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      display: none;
+    }
+
+    .manual-card.open .manual-card-body {
+      display: block;
+    }
+
+    .manual-card-body h4 {
+      margin: 0 0 8px 0;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-brass);
+    }
+
+    .manual-card-body ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .manual-card-body li {
+      margin-bottom: 6px;
+    }
+
+    .manual-callout {
+      background: var(--status-overdue-bg);
+      border-left: 4px solid var(--status-overdue);
+      padding: 10px 12px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+
+    .manual-callout.tip {
+      background: var(--status-ok-bg);
+      border-left-color: var(--status-ok);
+    }
+
+    .calc-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .calc-result-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent-brass-dim);
+      border: 1px solid rgba(212, 163, 89, 0.35);
+      color: var(--accent-brass);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .supply-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .supply-card.low-stock {
+      border-left: 5px solid var(--status-today);
+    }
+
+    .supply-card.out-stock {
+      border-left: 5px solid var(--status-overdue);
+    }
+
     /* History Drawer / Section */
     .history-panel {
       margin-top: 26px;
@@ -1532,6 +1670,9 @@
       <button type="button" class="main-tab active" data-view="dutiesView">
         🛠 Shop Duties <span class="tab-badge" id="navDutyBadge">0</span>
       </button>
+      <button type="button" class="main-tab" data-view="suppliesView">
+        🧰 Shop Supplies <span class="tab-badge" id="navSuppliesAlertBadge" style="display:none;">0</span>
+      </button>
       <button type="button" class="main-tab" data-view="inventoryView">
         📦 Parts Inventory <span class="tab-badge" id="navLowStockBadge">0 Low</span>
       </button>
@@ -1540,6 +1681,9 @@
       </button>
       <button type="button" class="main-tab" data-view="notesView">
         💬 Shop Notes <span class="tab-badge" id="navNotesBadge">0</span>
+      </button>
+      <button type="button" class="main-tab" data-view="manualView">
+        📖 How To
       </button>
     </nav>
   </header>
@@ -1604,10 +1748,10 @@
           <div class="filter-pills" id="categoryPills">
             <span class="filter-group-label">Area:</span>
             <button class="pill active" data-cat="ALL">All Areas</button>
-            <button class="pill" data-cat="Machinery & Air">Machinery & Air</button>
-            <button class="pill" data-cat="Chem & Ultrasonic">Chem & Ultrasonic</button>
+            <button class="pill" data-cat="Machinery & Air">Machinery &amp; Air</button>
+            <button class="pill" data-cat="Chem & Ultrasonic">Chem &amp; Ultrasonic</button>
             <button class="pill" data-cat="Shop Floor">Shop Floor</button>
-            <button class="pill" data-cat="Bench & Tools">Bench & Tools</button>
+            <button class="pill" data-cat="Bench & Tools">Bench &amp; Tools</button>
           </div>
         </div>
       </div>
@@ -1616,7 +1760,7 @@
 
       <div class="history-panel">
         <div class="history-header">
-          <h2>Recent Shop Log (Duties & Completed Reminders)</h2>
+          <h2>Recent Shop Log (Duties &amp; Completed Reminders)</h2>
           <button class="btn-ghost" id="clearLogBtn">Clear Log</button>
         </div>
         <div class="log-list" id="logList"></div>
@@ -1624,7 +1768,52 @@
     </section>
 
     <!-- =========================================================
-         VIEW 2: PARTS INVENTORY
+         VIEW 2: SHOP SUPPLIES
+         ========================================================= -->
+    <section id="suppliesView" class="view-section">
+      <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="stat-card stat-ok">
+          <span class="stat-label">Tracked Supplies</span>
+          <span class="stat-value" id="supStatTotal">0</span>
+        </div>
+        <div class="stat-card stat-today">
+          <span class="stat-label">Low Stock</span>
+          <span class="stat-value" id="supStatLow">0</span>
+        </div>
+        <div class="stat-card stat-overdue">
+          <span class="stat-label">Out of Stock</span>
+          <span class="stat-value" id="supStatOut">0</span>
+        </div>
+      </div>
+
+      <div class="inv-controls-bar">
+        <div class="inv-controls-left">
+          <div class="search-box" style="max-width: 340px;">
+            <input type="search" id="supplySearch" placeholder="Search shop supplies (cork, pads, solder, shellac, oil)..." />
+          </div>
+          <button type="button" class="pill" id="btnSupplyLowOnly">⚠ Low / Out Only</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" id="exportSupplyCsvBtn">⬇ Export CSV</button>
+          <button type="button" class="btn-secondary" id="resetSupplyDefaultsBtn">Reset Defaults</button>
+          <button type="button" class="btn-primary" id="openAddSupplyBtn">+ Add Supply</button>
+        </div>
+      </div>
+
+      <div class="filter-pills" id="supplyFilters" style="margin-bottom: 14px;">
+        <button type="button" class="pill active" data-scat="All">All Supplies</button>
+        <button type="button" class="pill" data-scat="Woodwind Pads & Cork">Pads &amp; Cork</button>
+        <button type="button" class="pill" data-scat="Springs & Hardware">Springs &amp; Hardware</button>
+        <button type="button" class="pill" data-scat="Soldering & Brass">Soldering &amp; Brass</button>
+        <button type="button" class="pill" data-scat="Adhesives & Chemicals">Adhesives &amp; Chemicals</button>
+        <button type="button" class="pill" data-scat="Abrasives & Lubricants">Abrasives &amp; Lubricants</button>
+      </div>
+
+      <div id="supplyList"></div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: PARTS INVENTORY
          ========================================================= -->
     <section id="inventoryView" class="view-section">
       <div class="stats-grid">
@@ -1679,7 +1868,7 @@
     </section>
 
     <!-- =========================================================
-         VIEW 3: SERVICE PRICELIST
+         VIEW 4: SERVICE PRICELIST
          ========================================================= -->
     <section id="pricelistView" class="view-section">
       <div class="inv-controls-bar">
@@ -1701,7 +1890,7 @@
     </section>
 
     <!-- =========================================================
-         VIEW 4: SHOP NOTES / BENCH REMINDERS
+         VIEW 5: SHOP NOTES / BENCH REMINDERS
          ========================================================= -->
     <section id="notesView" class="view-section">
       <div class="composer-card">
@@ -1752,7 +1941,216 @@
 
       <div class="notes-grid" id="notesGrid"></div>
     </section>
+
+    <!-- =========================================================
+         VIEW 6: HOW TO MANUAL
+         ========================================================= -->
+    <section id="manualView" class="view-section">
+      <div class="manual-subnav" id="manualSubNav">
+        <button type="button" class="manual-subtab active" data-msub="sub-procedures">🔧 Repair Procedures</button>
+        <button type="button" class="manual-subtab" data-msub="sub-troubleshoot">🩺 Troubleshooter</button>
+        <button type="button" class="manual-subtab" data-msub="sub-specs">📐 Bench Specs &amp; Charts</button>
+      </div>
+
+      <!-- SUB-VIEW A: PROCEDURES -->
+      <div id="sub-procedures" class="manual-subview active">
+        <div class="toolbar">
+          <div class="toolbar-row">
+            <div class="filter-pills" id="procFilters">
+              <button type="button" class="pill active" data-cat="All">All Procedures</button>
+              <button type="button" class="pill" data-cat="Brass">Brass &amp; Valves</button>
+              <button type="button" class="pill" data-cat="Clarinet">Clarinet</button>
+              <button type="button" class="pill" data-cat="Saxophone">Saxophone</button>
+              <button type="button" class="pill" data-cat="Flute">Flute</button>
+              <button type="button" class="pill" data-cat="Soldering">Soldering &amp; Metallurgy</button>
+              <button type="button" class="pill" data-cat="Keywork">Keywork &amp; Springs</button>
+            </div>
+            <div class="search-box">
+              <input type="search" id="procSearch" placeholder="Search procedures (dent rod, flush band, octave key)..." />
+            </div>
+          </div>
+        </div>
+        <div id="procList"></div>
+      </div>
+
+      <!-- SUB-VIEW B: TROUBLESHOOTER -->
+      <div id="sub-troubleshoot" class="manual-subview">
+        <div class="toolbar">
+          <div class="toolbar-row">
+            <div class="filter-pills" id="diagFilters">
+              <button type="button" class="pill active" data-inst="All">All Instruments</button>
+              <button type="button" class="pill" data-inst="Clarinet">Clarinet</button>
+              <button type="button" class="pill" data-inst="Saxophone">Saxophone</button>
+              <button type="button" class="pill" data-inst="Flute">Flute</button>
+              <button type="button" class="pill" data-inst="Trumpet">Trumpet</button>
+              <button type="button" class="pill" data-inst="Trombone">Trombone</button>
+              <button type="button" class="pill" data-inst="Horn">French Horn</button>
+              <button type="button" class="pill" data-inst="Double Reed">Oboe / Bassoon</button>
+            </div>
+            <div class="search-box">
+              <input type="search" id="diagSearch" placeholder="Search symptoms (buzzy A, low C won't play, sluggish valve)..." />
+            </div>
+          </div>
+        </div>
+        <div id="diagList"></div>
+      </div>
+
+      <!-- SUB-VIEW C: BENCH SPECS & CHARTS -->
+      <div id="sub-specs" class="manual-subview">
+        <div class="calc-panel">
+          <h3 style="margin:0 0 6px; font-size:1.05rem;">Screw Thread &amp; Tap Drill Calculator</h3>
+          <div style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:12px;">
+            Kirschner / Brand Thread Formula: <strong>Diameter = (Screw # × 0.013) + 0.060"</strong>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="calcScrewNum">Screw Size # (0 to 14)</label>
+              <input type="number" id="calcScrewNum" min="0" max="14" value="3" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="calcMicIn">Or Reverse from Micrometer (in)</label>
+              <input type="number" id="calcMicIn" step="0.001" placeholder="e.g. 0.099" />
+            </div>
+          </div>
+          <div class="calc-result-banner" id="calcOutput">#3 Screw = 0.099" Major Diameter (3×48 uses #44 Drill; 3×56 uses #45 Drill)</div>
+        </div>
+
+        <div class="pricelist-section">
+          <h3 class="pricelist-section-title">Tap &amp; Drill Reference (Kirschner Ch. 2)</h3>
+          <div class="parts-table-wrap">
+            <table class="parts-table">
+              <thead>
+                <tr><th>Thread</th><th>Major Dia.</th><th>Tap Drill</th><th>Common Bench Application</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>0 × 80</strong></td><td>.060"</td><td>#56</td><td>Flat spring screws on sax &amp; clarinet</td></tr>
+                <tr><td><strong>1 × 72</strong></td><td>.073"</td><td>#52</td><td>Flute pad screws, clarinet screws</td></tr>
+                <tr><td><strong>1 × 64</strong></td><td>.073"</td><td>#52</td><td>Small clarinet rods, flute pivot screws</td></tr>
+                <tr><td><strong>2 × 64</strong></td><td>.086"</td><td>#48</td><td>Penzel Mueller pivot screws</td></tr>
+                <tr><td><strong>2 × 56</strong></td><td>.086"</td><td>#48 (or #50)</td><td>Small sax rods, Pedler pivots, crack pinning wire</td></tr>
+                <tr><td><strong>3 × 48</strong></td><td>.099"</td><td>#44</td><td>Most sax rods (Buescher, Martin, Holton, King), valve guides</td></tr>
+                <tr><td><strong>3 × 56</strong></td><td>.099"</td><td>#45</td><td>Conn pivot screws</td></tr>
+                <tr><td><strong>4 × 48</strong></td><td>.112"</td><td>#40</td><td>Selmer rods, fly-cutter set screws, valve guides</td></tr>
+                <tr><td><strong>5 × 40</strong></td><td>.125"</td><td>#36</td><td>Brass instruments, sousaphone valve guides</td></tr>
+                <tr><td><strong>6 × 32</strong></td><td>.138"</td><td>#33</td><td>Valve buttons, lyre screws</td></tr>
+                <tr><td><strong>6 × 40</strong></td><td>.138"</td><td>#32</td><td>Lyre screws, sax neck screws</td></tr>
+                <tr><td><strong>8 × 32</strong></td><td>.164"</td><td>#28</td><td>Post bushings (woodwinds), neck screws, valve buttons</td></tr>
+                <tr><td><strong>10 × 32</strong></td><td>.190"</td><td>#21</td><td>Valve stems (bottom-spring), brass work</td></tr>
+                <tr><td><strong>10 × 24</strong></td><td>.190"</td><td>#23</td><td>Valve stems, brass work</td></tr>
+                <tr><td><strong>12 × 28</strong></td><td>.216"</td><td>#15</td><td>Heavy brass work</td></tr>
+                <tr><td><strong>1/4" × 20</strong></td><td>.250"</td><td>#7</td><td>Heavy brass work / jigs</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pricelist-section">
+          <h3 class="pricelist-section-title">Clarinet Key Cork Thicknesses (Kirschner Ch. 3)</h3>
+          <div class="parts-table-wrap">
+            <table class="parts-table">
+              <thead>
+                <tr><th>Key / Location</th><th>Cork Thickness</th><th>Notes</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Bb Fork Key / Top Ring F / Bb Bridge</td><td><strong>1/64"</strong></td><td>Bridge cork silences upper/lower linkage</td></tr>
+                <tr><td>Back Thumb Ring / Register / Low F# Trill</td><td><strong>1/64"</strong></td><td>Keep register hole clear of lint</td></tr>
+                <tr><td>C Lever / B Key / C Crow Foot (2 places)</td><td><strong>1/64"</strong></td><td>C# key &amp; B/C# levers typically take no cork</td></tr>
+                <tr><td>D# Key (Lower Joint)</td><td><strong>1/32"</strong></td><td>Use thinned rubber cement or stick shellac</td></tr>
+                <tr><td>C# / G# Key / A Key / Side Bb / Trill Keys</td><td><strong>1/16"</strong></td><td>High C, High Bb, F# trill, Three-ring F</td></tr>
+                <tr><td>Ab Key (Upper Joint)</td><td><strong>3/32"</strong></td><td>Trim to fit body; leave hairline play under A key</td></tr>
+                <tr><td>Wood / Composition Tenon Corks</td><td><strong>1/16"</strong> (or 3/64")</td><td>Bevel overlap seam; sand with 2/0 emery</td></tr>
+                <tr><td>Metal Clarinet Tenon Corks</td><td><strong>1/32"</strong></td><td>Use butt seam; heat metal tenon directly</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pricelist-section">
+          <h3 class="pricelist-section-title">Standard Clarinet Pad Sets (17 Pads)</h3>
+          <div class="parts-table-wrap">
+            <table class="parts-table">
+              <thead>
+                <tr><th>Make / Style</th><th>Upper Joint</th><th>Lower Joint &amp; Bridge</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>French (Selmer, Buffet, Leblanc)</strong></td><td>1× 8mm (Top Ring F), 10× 10mm</td><td>2× 12mm (3-Ring F &amp; F# trill), 1× 15.5mm (D#), 3× 17mm</td></tr>
+                <tr><td><strong>Pedler</strong></td><td>3× 8.5mm (C#/G#, Top F, Bridge), 8× 10mm</td><td>2× 13mm (3-Ring F &amp; F# trill), 1× 15.5mm, 3× 17mm</td></tr>
+                <tr><td><strong>Bettoney</strong></td><td>2× 8.5mm (Reg, Top F), 1× 12mm (C#/G#), 8× 10.5mm</td><td>2× 12mm, 1× 15.5mm (D#), 1× 16mm (C#), 2× 18mm (B, C)</td></tr>
+                <tr><td><strong>Articulated Keys</strong></td><td>Articulated B#: 7mm (cork recommended)</td><td>Articulated G#: 10.5mm (Buffet) / 11mm (Selmer)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pricelist-section">
+          <h3 class="pricelist-section-title">Carbon Steel Tempering &amp; Shop Formulas</h3>
+          <div class="parts-table-wrap">
+            <table class="parts-table">
+              <thead>
+                <tr><th>Temper Color / Formula</th><th>State / Mix</th><th>Shop Use</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Glass Hard (Un-drawn)</strong></td><td>Quenched from cherry red</td><td>Lathe cutting bits (maximum edge retention)</td></tr>
+                <tr><td><strong>Light Straw</strong></td><td>Drawn slightly from glass hard</td><td>Hook scrapers, chisels, cutting tools</td></tr>
+                <tr><td><strong>Dark Straw / Purple</strong></td><td>Medium draw</td><td>Screwdrivers (dark straw), heavy screwdrivers (purple)</td></tr>
+                <tr><td><strong>Blue</strong></td><td>Spring temper</td><td>Needle &amp; flat steel springs</td></tr>
+                <tr><td><strong>Soft Soldering Acid Flux</strong></td><td>60% Glycerine + 40% Muriatic Acid</td><td>Or muriatic acid killed with zinc (strain via cheesecloth)</td></tr>
+                <tr><td><strong>Silver Solder Pickle</strong></td><td>9–10 parts Water : 1 part Sulfuric Acid</td><td>Always pour acid into water; removes borax scale</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <!-- Add / Edit Shop Supply Modal -->
+  <div class="modal-backdrop" id="supplyModalBackdrop">
+    <div class="modal" style="max-width: 460px;">
+      <h2 id="supplyModalTitle">Add Shop Supply</h2>
+      <form id="supplyForm">
+        <input type="hidden" id="editSupplyId" />
+        <div class="form-group">
+          <label for="supName">Item Name &amp; Spec</label>
+          <input type="text" id="supName" placeholder="e.g., Clarinet Bladder Pads (10mm Double Skin)" required />
+        </div>
+        <div class="form-group">
+          <label for="supCat">Category</label>
+          <select id="supCat">
+            <option value="Woodwind Pads & Cork">Woodwind Pads &amp; Cork</option>
+            <option value="Springs & Hardware">Springs &amp; Hardware</option>
+            <option value="Soldering & Brass">Soldering &amp; Brass</option>
+            <option value="Adhesives & Chemicals">Adhesives &amp; Chemicals</option>
+            <option value="Abrasives & Lubricants">Abrasives &amp; Lubricants</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="supQty">Current Qty</label>
+            <input type="number" id="supQty" min="0" value="10" required />
+          </div>
+          <div class="form-group">
+            <label for="supMin">Reorder Point (≤)</label>
+            <input type="number" id="supMin" min="0" value="5" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="supUnit">Unit (pcs, sheets, oz, ft)</label>
+            <input type="text" id="supUnit" value="pcs" />
+          </div>
+          <div class="form-group">
+            <label for="supNote">Supplier / Bin Note</label>
+            <input type="text" id="supNote" placeholder="e.g., Ferree's / Drawer A4" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="closeSupplyModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Supply</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Edit / Reorder / Delete Instrument Tabs Modal -->
   <div class="modal-backdrop" id="tabManagerModalBackdrop">
@@ -1844,10 +2242,10 @@
           <div class="form-group">
             <label for="dutyCategory">Shop Area</label>
             <select id="dutyCategory">
-              <option value="Machinery & Air">Machinery & Air</option>
-              <option value="Chem & Ultrasonic">Chem & Ultrasonic</option>
+              <option value="Machinery & Air">Machinery &amp; Air</option>
+              <option value="Chem & Ultrasonic">Chem &amp; Ultrasonic</option>
               <option value="Shop Floor">Shop Floor</option>
-              <option value="Bench & Tools">Bench & Tools</option>
+              <option value="Bench & Tools">Bench &amp; Tools</option>
             </select>
           </div>
         </div>
@@ -1971,9 +2369,9 @@
   <!-- Data / Backup Modal -->
   <div class="modal-backdrop" id="backupModalBackdrop">
     <div class="modal">
-      <h2>Shop Data & Backup</h2>
+      <h2>Shop Data &amp; Backup</h2>
       <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:0;">
-        Includes Duties, Parts Inventory, Service Pricelist, and Shop Notes for Shop ID <strong id="backupShopIdLabel">HH-SHOP-01</strong>.
+        Includes Duties, Shop Supplies, Parts Inventory, Service Pricelist, and Shop Notes for Shop ID <strong id="backupShopIdLabel">HH-SHOP-01</strong>.
       </p>
       <div class="form-group">
         <textarea id="backupJsonBox" rows="8" style="font-family: monospace; font-size: 0.76rem;"></textarea>
@@ -2028,6 +2426,7 @@
     const INV_LOGS_KEY = 'benchcheck_inv_logs_v6';
     const NOTES_KEY = 'benchcheck_notes_v6';
     const PRICE_KEY = 'benchcheck_pricelist_v1';
+    const SUPPLIES_KEY = 'benchcheck_supplies_v1';
     const SOUND_KEY = 'benchcheck_sound_v6';
     const THEME_KEY = 'benchcheck_theme_v6';
     const ACTIVE_TECH_KEY = 'benchcheck_active_tech_v6';
@@ -2069,6 +2468,294 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    /* =========================================================
+       HOW TO MANUAL & SUPPLIES DATA
+       ========================================================= */
+    const BENCH_PROCEDURES = [
+      {
+        id: 'p1',
+        title: 'Dent Removal: Rods, Burnishing & Rebound',
+        category: 'Brass',
+        source: 'Kirschner Ch. 2',
+        summary: 'Three core rod methods (inside burnishing, hammering, rebound) plus drawplate rounding.',
+        steps: [
+          '<strong>Inside Burnishing:</strong> Apply dent rod to inner bow, pushing back/forth and left/right. Use a feather-touch dent hammer externally only to retain contour—never overstrike against a steel rod or you will stretch the brass.',
+          '<strong>Sharp Cuts / Nicks:</strong> Hammer lightly directly over the dent rod placed inside the bow to fold the cut closed, then smooth with inside burnishing and 2/0 emery cloth.',
+          '<strong>Rebound Method (Heavy Brass):</strong> Hold the curved tip of the dent rod tightly against the dent and strike sharp blows on the rod outside the horn so spring rebound drives the dent out.',
+          '<strong>Drawplate Rounding:</strong> Pull oval tubing steadily through a beveled drawplate hole matching the bore. Never force tubing into an undersized hole unless intentionally shrinking.'
+        ],
+        warning: 'Never anneal a trombone outer slide—it is made of spring-tempered hard-drawn brass. Always remove all soft solder, lead, and silver plating before annealing any brass red hot.'
+      },
+      {
+        id: 'p2',
+        title: 'Trombone Hand Slide Alignment & Dent Work',
+        category: 'Brass',
+        source: 'Kirschner Ch. 2 / Brand p.138',
+        summary: 'Maintaining parallel geometry on inner/outer slides and removing spring-brass dents.',
+        steps: [
+          '<strong>Single-Dent Tapping:</strong> Press index finger and thumb firmly on either side of the dent over a snug mandrel. Tap lightly in the center with the small face of a dent hammer without leaving hammer marks.',
+          '<strong>Sprung Slide Diagnosis:</strong> Insert one inner tube into its outer sleeve and apply finger pressure at points along the outer slide to locate the bind point, then stroke gently with the palm of the hand.',
+          '<strong>Parallel Alignment:</strong> Lay the outer slide (with bottom bow removed) on an Atlas lathe bed or heavy plate glass. Solder the top cross brace spaced to match the bottom bow.',
+          '<strong>Final Bow & Inner Fit:</strong> Ensure the bottom bow drops freely onto both slide rings without springing. Place inner slide inside outer slide and heat the top brace so the inner slide self-aligns.'
+        ],
+        tip: 'Use the flat rails of an engine/Atlas lathe bed as a precision leveling plate to check cross-corner rocking on trombone slides.'
+      },
+      {
+        id: 'p3',
+        title: 'Valve & Casing Cleaning, Lapping & Retruing',
+        category: 'Brass',
+        source: 'Kirschner Ch. 2 / Brand p.133',
+        summary: 'Plating-safe cleaning, second-valve oval casing relief, and lapping tight pistons.',
+        steps: [
+          '<strong>Plating-Specific Cleaning:</strong> Nickel-plated valves can be degreased and lightly buffed. Never buff silver-plated valves (soft/porous)—scratch-brush at 400–600 RPM with soap bark and water. Wash chrome valves with warm water.',
+          '<strong>Oval Casing Relief (2nd Valve):</strong> Usually caused by a case crushing the 2nd slide. Insert the longer 3rd valve slide into the 2nd valve slides with the piston installed, and ease upward until the valve moves freely.',
+          '<strong>Hand Lapping Tight Valves:</strong> Apply lanolin + fine grains of pumice stone to the piston, working with a twisting/oscillating motion (never straight up-and-down, which scores grooves). Follow with #10 motor oil + pumice, then clean thoroughly.'
+        ],
+        warning: 'DO NOT use oil on chrome-plated valves—lubricate with cold cream and water. Always remove screw-in valve guides before replating.'
+      },
+      {
+        id: 'p4',
+        title: 'Soft Soldering, Warm Scraping & Silver Brazing',
+        category: 'Soldering',
+        source: 'Kirschner Ch. 2 / Brand p.63',
+        summary: '8-step soft solder sequence, warm scraping excess, and silver/brass hard soldering.',
+        steps: [
+          '<strong>Soft Solder Sequence:</strong> (1) Fit closely, (2) Clean via bright dip or 4" steel satining wheel, (3) Apply flux, (4) Heat, (5) Re-flux, (6) Heat, (7) Apply 50-50 or 40-60/70-30 solid solder out of the flame, (8) Let heated metal melt the solder.',
+          '<strong>Warm Scraping:</strong> Slightly reheat excess solder until plastic (not liquid) and flick off with an old scraper. Add a drop of acid flux and flash-heat for a seamless fillet.',
+          '<strong>Silver Soldering (1100–1750°F):</strong> Clean completely, apply borax-base paste flux sparingly, heat heaviest piece first to cherry red, and feed 1/32" silver wire through an old sax hinge tube holder. Pickle warm part in 9:1 or 10:1 water-to-sulfuric acid.'
+        ],
+        warning: 'Never use muriatic acid flux on chrome plating—it strips chrome immediately; use soldering paste instead. Never use rosin-core electronics solder.'
+      },
+      {
+        id: 'p5',
+        title: 'Clarinet Crack Repair: Pinning & Flush Banding',
+        category: 'Clarinet',
+        source: 'Kirschner Ch. 3 / Brand p.26',
+        summary: 'Threaded 2×56 crack pinning, shellac/wood dust filling, and ring-machine flush bands.',
+        steps: [
+          '<strong>Crack Filling:</strong> Mix stick shellac with ground grenadilla wood dust. Melt dots into the crack with a hot crack slick, file flush, smooth with fine emery, and hand-polish with pumice and oil (avoid buffing wheels which pull filler out).',
+          '<strong>Threaded Pinning:</strong> Drill staggered holes at alternating angles (~half wall thickness, avoiding the bore) with a #50 drill and tap 2×56. Thread 2×56 wire in, cut below surface, slot, tighten, and conceal with crack filler.',
+          '<strong>Flush Banding:</strong> Turn a groove 0.5 mm wider than the annealed band and slightly shallower than band thickness. Oval the band in a vise over the groove, shrink evenly in the ring machine die, and turn/file flush.'
+        ],
+        tip: 'Maintain shop humidity at 40–50% RH during winter heating months to prevent grenadilla bore swelling cracks.'
+      },
+      {
+        id: 'p6',
+        title: 'Clarinet Tenon Corking & Bladder/Kid Pad Seating',
+        category: 'Clarinet',
+        source: 'Kirschner Ch. 3 / Bailey p.11',
+        summary: 'Beveled tenon cork wrapping, bladder pad venting, and suction leak testing.',
+        steps: [
+          '<strong>Tenon Corking:</strong> Cut 1/16" sheet cork (3/64" on newer horns) to trough width, bevel one end for an overlap seam, and bond with stick shellac or thinned rubber cement. Turn/sand to snug socket fit with 2/0 emery cloth.',
+          '<strong>Bladder Pad Prep:</strong> Prick a tiny vent hole in the side wall of bladder pads with a needle spring so trapped air escapes when heating the key cup. Cut away a small center circle of cardboard on large lower-joint pads to prevent center bellying.',
+          '<strong>Seating & Testing:</strong> Heat key cup with bottom of flame, float/seat pad with pad slick, cool to lukewarm, and apply firm finger impression. Test joints by vacuum suction (never blow smoke, which stains pads and forces closed keys open).'
+        ],
+        tip: 'Replace bladder pads with cork or kid pads on the register key, top ring F, and throat A/G# to eliminate sympathetic throat-tone buzzing.'
+      },
+      {
+        id: 'p7',
+        title: 'Keywork: Swedging, Hinge Extension & Rusted Rods',
+        category: 'Keywork',
+        source: 'Brand p.13–22 / Kirschner Ch. 3',
+        summary: 'Eliminating end-play on hinge tubes and extracting frozen rods without snapping posts.',
+        steps: [
+          '<strong>Swedging Hinge Tubes:</strong> Insert an exact-fit steel rod, grip hinge tube in swedging pliers, and rotate around the tube while sliding the rod so bore stays true. Over-swedge slightly and face ends square with a tubular hinge cutter.',
+          '<strong>Lengthening Short Hinges:</strong> Face end square, drill/turn a 1/8" shoulder on matching hinge rod (or align tubing over a snug aluminum wire), silver-solder, drill through from opposite hinge end as a pilot, and face to length.',
+          '<strong>Rusted Rod Extraction:</strong> Apply penetrating oil and cycle gentle heat. Grip screw head firmly with a sharp hollow-ground screwdriver and rock the key back and forth on the rod rather than twisting the screw alone.'
+        ],
+        warning: 'Never use pumice or emery to grind in a tight hinge tube—abrasive grit embeds in the softer nickel-silver tube and continuously wears the steel rod.'
+      },
+      {
+        id: 'p8',
+        title: 'Needle & Flat Spring Replacement & Tempering',
+        category: 'Keywork',
+        source: 'Kirschner Ch. 3 / Bailey p.17',
+        summary: 'Measuring, annealing the heel, dovetail flattening, and setting directional tension.',
+        steps: [
+          '<strong>Sizing & Cutting:</strong> Select needle spring matching the post hole diameter. Extend tip to the far edge of the key spring hook, bend sharply at the back of the post to mark length, and cut.',
+          '<strong>Heel Annealing & Flattening:</strong> Briefly touch the butt end to a Bunsen flame until color just shifts, immediately quench in oil, and flatten on a steel block/anvil with a small ball-peen hammer to form a dovetail.',
+          '<strong>Installation & Tension:</strong> Press into post with smooth box-joint pliers. Pluck with fingernail—a tight spring rings with a clear musical tone (a rattle means it is loose). Bend away from tone hole for closed keys; toward tone hole for open keys.'
+        ],
+        warning: 'If using a rubber band as an emergency spring on a silver or silver-plated instrument, remove it immediately after playing—sulfur in rubber turns silver permanently black.'
+      },
+      {
+        id: 'p9',
+        title: 'Saxophone Tone Hole Leveling & Neck/Body Dents',
+        category: 'Saxophone',
+        source: 'Kirschner Ch. 4',
+        summary: 'Refacing uneven tone holes, pulling oval necks, and bottom bow dent removal.',
+        steps: [
+          '<strong>Tone Hole Leveling:</strong> Use a piloted circular tone-hole file ("lollipop"), backing off the pilot slightly for out-of-round holes. Rotate in quarter-turns with thumb pressure on the top leveling plate, then verify flatness with the smooth back plate.',
+          '<strong>Oval Sax Neck Tenon:</strong> Clamp a snug steel rod in the vise, slide the male neck tenon over it, and gently jerk/pull back on the mouthpiece end before light burnishing.',
+          '<strong>Bottom Bow & Stack Dents:</strong> Roll stack dents side-to-side (never lengthwise) over a 5/8" or 3/4" raised-tip rod, rolling toward soldered posts. Access bottom bow dents through the D# tone hole with a wide-radius curved tip and tone-hole protector.'
+        ],
+        tip: 'Use the saxophone’s own hinge rods to hold posts in exact alignment when resoldering—binding wire tends to pull posts off-axis.'
+      },
+      {
+        id: 'p10',
+        title: 'Flute Head Cork & Hinge-Pivot Regulation',
+        category: 'Flute',
+        source: 'Bailey p.7–10',
+        summary: 'Setting head-cork acoustic position (17.3mm) and fixing loose C/Bb hinge-pivots.',
+        steps: [
+          '<strong>Head Cork Alignment:</strong> Check that the cleaning rod indicator line sits dead-center in the embouchure hole. If the crown was overtightened, remove assembly via the tenon end, tighten top disk snugly against the cork (eliminating any gap), and reinsert.',
+          '<strong>C / Bb Hinge-Pivot Screw:</strong> If Bb fails to close, turn the hinge-pivot screw through the C key inward until the Bb key binds, hold the Bb pad down onto its tone hole, and slowly back the screw out until the Bb key pops open freely.',
+          '<strong>Adjustment Screws:</strong> Regulate A, F, E, and D clutch screws so main and auxiliary pads seal simultaneously, then lock loose screws with a tiny drop of clear fingernail polish.'
+        ],
+        warning: 'Never apply cork grease or Vaseline to metal flute tenons or saxophone neck tenons—grease traps dust and acts as a lapping abrasive that wears down the fit.'
+      }
+    ];
+
+    const BENCH_DIAGNOSTICS = [
+      {
+        id: 'd1',
+        instrument: 'Clarinet',
+        symptom: 'Buzzy throat tones (Open G, Throat A, Middle Bb) or Low C#',
+        cause: 'Sympathetic vibration of thin bladder skin pads against tone hole edge.',
+        fix: 'Replace bladder pad with a cork or kidskin pad: Register key pad fixes Middle Bb buzz; Top Ring F pad fixes Open G buzz; A key pad fixes Throat A; G#/C# pad fixes Low C#.',
+        source: 'Kirschner Ch. 3'
+      },
+      {
+        id: 'd2',
+        instrument: 'Clarinet',
+        symptom: 'Cannot play any notes below Throat Ab or G',
+        cause: 'Throat Ab adjusting screw is turned in too far (or key bent), holding Ab pad open.',
+        fix: 'Back out the Ab adjusting screw until a hairline of lost motion exists when opening the A key before Ab lifts. Seal screw with fingernail polish if loose.',
+        source: 'Bailey p.13, 22'
+      },
+      {
+        id: 'd3',
+        instrument: 'Clarinet',
+        symptom: 'Left-hand Low E and Middle B will not speak cleanly',
+        cause: 'Right-hand C/F key spatula/crow’s foot is bent out of regulation with the C/F pad cup.',
+        fix: 'Place thumb under the crow’s foot and press gently down on the C/F key cup so B/E and C#/F# keys close the C/F pad simultaneously without binding.',
+        source: 'Kirschner Ch. 3 / Bailey p.22'
+      },
+      {
+        id: 'd4',
+        instrument: 'Clarinet',
+        symptom: 'Lower joint notes fail or 1+1 Eb/Bb leaks',
+        cause: 'Bent side Eb/Bb key rubbing side F# key, or bent upper/lower bridge key linkage.',
+        fix: 'Check clearance between side Eb/Bb and side F# keys; verify bridge key vertical alignment and ensure thin (1/64") cork is intact under upper bridge.',
+        source: 'Bailey p.12, 22'
+      },
+      {
+        id: 'd5',
+        instrument: 'Saxophone',
+        symptom: 'All notes jump to upper octave (neck octave pad stays slightly open)',
+        cause: 'Upper neck octave key flattened from player squeezing the neck during assembly.',
+        fix: 'Place thumb between the lower octave ring and neck tube, and gently press downward on the octave key cup until the pad seats firmly.',
+        source: 'Bailey p.14'
+      },
+      {
+        id: 'd6',
+        instrument: 'Saxophone',
+        symptom: 'Notes D4 to G4 gurgle or fail (neither or both octave pads open)',
+        cause: 'Lower neck octave ring bent relative to upper arm, misaligning with body octave pin.',
+        fix: 'If both open: hold neck pad shut and push lower ring toward left to create pin clearance. If neither opens: push lower ring toward neck from right.',
+        source: 'Bailey p.14'
+      },
+      {
+        id: 'd7',
+        instrument: 'Saxophone',
+        symptom: 'Notes below Low C or G fail to speak; G# sticks shut',
+        cause: 'Articulated G# / F# adjusting screw over-tightened, sticky G#/Eb pad, or bent bell.',
+        fix: 'Back off G# and 1+1 Bb adjusting screws on the F# bar so F# seals completely. Clean sticky G#/low Eb pads and dust lightly with talcum powder.',
+        source: 'Bailey p.15'
+      },
+      {
+        id: 'd8',
+        instrument: 'Saxophone',
+        symptom: 'Yamaha Alto bis-Bb key sluggish or G# fails to open',
+        cause: 'Longer lower bis-Bb needle spring popped out of its notch and tangled with G# spring.',
+        fix: 'Unhook the lower bis-Bb spring near the G# cup and re-seat it cleanly into its key cradle below the G# spring.',
+        source: 'Bailey p.15'
+      },
+      {
+        id: 'd9',
+        instrument: 'Flute',
+        symptom: 'Thumb Bb or 1&1 Bb will not play',
+        cause: 'C key (LH index) hinge-pivot screw backed out, letting Bb/A assembly shift.',
+        fix: 'Tighten hinge-pivot screw until Bb binds, hold Bb pad down on tone hole, and slowly back screw out just until Bb key pops open.',
+        source: 'Bailey p.9, 21'
+      },
+      {
+        id: 'd10',
+        instrument: 'Flute',
+        symptom: 'Low C will not speak or sounds like a flat D',
+        cause: 'Low C# finger spatula bent relative to low C# pad cup from grabbing foot joint.',
+        fix: 'Support under the C# finger tab and press gently down on the C# pad cup so the low C roller closes both C# and C pads simultaneously.',
+        source: 'Bailey p.10, 21'
+      },
+      {
+        id: 'd11',
+        instrument: 'Trumpet',
+        symptom: 'No air or severely choked airflow despite clean bore',
+        cause: 'Pistons swapped (1-2-3 order) or dual-notch valve guide locked 180° backwards.',
+        fix: 'Verify 1-2-3 piston order (1 = leadpipe, 3 = bell) and rotate each piston clockwise until the proper guide notch clicks.',
+        source: 'Bailey p.23'
+      },
+      {
+        id: 'd12',
+        instrument: 'Trumpet',
+        symptom: '2nd piston binds or drags in casing while working freely in 1st/3rd',
+        cause: 'Oval 2nd valve casing pulled out of round by bent 2nd valve slide.',
+        fix: 'Insert the 3rd valve slide into the 2nd slide tubes with the 2nd piston installed and gently lift upward to relieve casing ovality.',
+        source: 'Kirschner Ch. 2'
+      },
+      {
+        id: 'd13',
+        instrument: 'Trombone',
+        symptom: 'Hand slide drags or binds in 1st/2nd position with no visible dents',
+        cause: 'Inner slide tubes sprung out of parallel or flattened hand-slide end crook.',
+        fix: 'Draw inner slide slowly out of outer slide to observe vibration/spread; gently press or spread inner tubes near mouthpiece receiver, or check crook.',
+        source: 'Kirschner Ch. 2 / Bailey p.24'
+      },
+      {
+        id: 'd14',
+        instrument: 'Horn',
+        symptom: 'Rotary valve sluggish or clicks/binds after bottom cap is tightened',
+        cause: 'Bottom bearing plate misaligned with casing index mark or worn cork bumpers.',
+        fix: 'Align bearing plate index mark with casing mark; tap top rotor stem lightly with a rawhide mallet to seat bearing; check cork bumper alignment.',
+        source: 'Kirschner Ch. 2'
+      },
+      {
+        id: 'd15',
+        instrument: 'Double Reed',
+        symptom: 'Bassoon whisper key pad missing/shredded or oboe upper register flat',
+        cause: 'Missing whisper pad on bassoon; overly soft cane reed on oboe.',
+        fix: 'Emergency bassoon fix: tape over the bocal whisper-key nipple. Oboe: step up to a medium or medium-hard reed before adjusting keywork.',
+        source: 'Bailey p.21'
+      }
+    ];
+
+    function getDefaultBenchSupplies() {
+      return [
+        { id: 's1', name: 'Sheet Cork (1/64", 1/32", 1/16", 3/32")', cat: 'Woodwind Pads & Cork', qty: 12, min: 4, unit: 'sheets', note: 'Key & woodwind tenon corks' },
+        { id: 's2', name: 'Saxophone Neck Corks (Assorted)', cat: 'Woodwind Pads & Cork', qty: 10, min: 5, unit: 'pcs', note: '1/16" or 3/64" trapezoid' },
+        { id: 's3', name: 'Clarinet Bladder Pads (10, 12, 15.5, 17mm)', cat: 'Woodwind Pads & Cork', qty: 85, min: 30, unit: 'pads', note: 'Double-skin French assortment' },
+        { id: 's4', name: 'Clarinet Brown Kid Pads (Assorted)', cat: 'Woodwind Pads & Cork', qty: 40, min: 20, unit: 'pads', note: 'Metal clarinets & buzz fixes' },
+        { id: 's5', name: 'Saxophone Leather Pads w/ Resonators', cat: 'Woodwind Pads & Cork', qty: 65, min: 25, unit: 'pads', note: 'Alto / Tenor / Bari sets' },
+        { id: 's6', name: 'Flute & Piccolo Bladder Pads + Washers', cat: 'Woodwind Pads & Cork', qty: 50, min: 20, unit: 'pads', note: 'Include paper/felt shims' },
+        { id: 's7', name: 'Water-Key Corks & Brass Valve Felts', cat: 'Woodwind Pads & Cork', qty: 35, min: 15, unit: 'pcs', note: 'Trumpet / Trombone / Low brass' },
+        { id: 's8', name: 'Sax Key Bumper Felts & Green Sheet Felt', cat: 'Woodwind Pads & Cork', qty: 18, min: 8, unit: 'pcs', note: 'Key guards & stack silencers' },
+        { id: 's9', name: 'Needle Springs (Blued & Stainless Assorted)', cat: 'Springs & Hardware', qty: 90, min: 30, unit: 'pcs', note: 'Clarinet, flute, sax gauges' },
+        { id: 's10', name: 'Flat Springs (Phosphor Bronze & Blued Steel)', cat: 'Springs & Hardware', qty: 16, min: 6, unit: 'pcs', note: '0×80 screw mount' },
+        { id: 's11', name: 'Water-Key Springs (Trumpet & Trombone)', cat: 'Springs & Hardware', qty: 14, min: 6, unit: 'pcs', note: 'Phosphor bronze coils' },
+        { id: 's12', name: 'Pivot Screws, Hinge Rods & Post Bushings (8×32)', cat: 'Springs & Hardware', qty: 24, min: 10, unit: 'pcs', note: 'Clarinet & sax hardware' },
+        { id: 's13', name: 'Soft Solder Wire (50-50 & 70-30 Solid Core)', cat: 'Soldering & Brass', qty: 3, min: 2, unit: 'spools', note: 'NO rosin-core solder' },
+        { id: 's14', name: 'Silver Brazing Wire (1/32" Low-Fusion) & Brass Solder', cat: 'Soldering & Brass', qty: 8, min: 4, unit: 'ft', note: 'Keys, braces & saddle patches' },
+        { id: 's15', name: 'Sheet Brass (.010", .015", .020") & 22ga Binding Wire', cat: 'Soldering & Brass', qty: 4, min: 2, unit: 'sheets', note: 'Patches, brace plates, black annealed wire' },
+        { id: 's16', name: 'Stick Shellac (Amber/White) & Crack Filler', cat: 'Adhesives & Chemicals', qty: 6, min: 3, unit: 'sticks', note: 'Pad seating & grenadilla cracks' },
+        { id: 's17', name: 'Rubber Cement, Thinner & Liquid Orange Shellac', cat: 'Adhesives & Chemicals', qty: 2, min: 1, unit: 'cans', note: 'Key corks & tenon corks' },
+        { id: 's18', name: 'Soldering Flux (Acid/Paste) & Silver Borax Flux', cat: 'Adhesives & Chemicals', qty: 2, min: 1, unit: 'jars', note: '60/40 glycerine-muriatic & paste' },
+        { id: 's19', name: 'Denatured Alcohol (Alcohol Lamp Fuel)', cat: 'Adhesives & Chemicals', qty: 1, min: 1, unit: 'qt', note: 'Keep spray water bottle at bench' },
+        { id: 's20', name: 'Emery Cloth (2/0 & 4/0), Pumice Powder & Tripoli/White Rouge', cat: 'Abrasives & Lubricants', qty: 12, min: 5, unit: 'sheets', note: 'Cross-cut finishing & lapping' },
+        { id: 's21', name: 'Oils & Grease (Valve, Rotor, Key/ATF, Slide Grease, Lanolin)', cat: 'Abrasives & Lubricants', qty: 6, min: 3, unit: 'bottles', note: 'Plus cold cream for trombones' },
+        { id: 's22', name: 'Rotary Valve String (45 lb Nylon/Gut) & Cotton Flannel', cat: 'Abrasives & Lubricants', qty: 1, min: 1, unit: 'spool', note: 'French horn rotors & bore swabbing' }
+      ];
     }
 
     /* =========================================================
@@ -2299,6 +2986,7 @@
     let invLogs = JSON.parse(localStorage.getItem(INV_LOGS_KEY) || '[]');
     let shopNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || 'null') || getDefaultNotes();
     let pricelist = JSON.parse(localStorage.getItem(PRICE_KEY) || 'null') || getDefaultPricelist();
+    let benchSupplies = JSON.parse(localStorage.getItem(SUPPLIES_KEY) || 'null') || getDefaultBenchSupplies();
 
     migrateLegacyCategories();
 
@@ -2329,6 +3017,11 @@
     let lastUndoAction = null;
     let toastTimer = null;
 
+    let procCat = 'All';
+    let diagInst = 'All';
+    let supplyCat = 'All';
+    let supplyLowOnly = false;
+
     let db = null;
     let unsubscribeShop = null;
     let applyingRemoteSnapshot = false;
@@ -2358,6 +3051,7 @@
         invLogs,
         shopNotes,
         pricelist,
+        benchSupplies,
         updatedAt: new Date().toISOString()
       };
     }
@@ -2376,6 +3070,7 @@
       if (payload.pricelist && payload.pricelist.woodwind && payload.pricelist.brass && payload.pricelist.standard) {
         pricelist = payload.pricelist;
       }
+      if (Array.isArray(payload.benchSupplies)) benchSupplies = payload.benchSupplies;
 
       const didMigrate = migrateLegacyCategories();
       if (!invCategories.includes(activeInvCategory)) activeInvCategory = invCategories[0] || '';
@@ -2388,11 +3083,13 @@
       localStorage.setItem(INV_LOGS_KEY, JSON.stringify(invLogs));
       localStorage.setItem(NOTES_KEY, JSON.stringify(shopNotes));
       localStorage.setItem(PRICE_KEY, JSON.stringify(pricelist));
+      localStorage.setItem(SUPPLIES_KEY, JSON.stringify(benchSupplies));
 
       renderDuties();
       renderInventory();
       renderPricelist();
       renderNotes();
+      renderSupplies();
 
       if (didMigrate && db) {
         setDoc(getShopDocRef(), serializeShopState(), { merge: true }).catch(() => {});
@@ -2408,6 +3105,7 @@
       localStorage.setItem(INV_LOGS_KEY, JSON.stringify(invLogs));
       localStorage.setItem(NOTES_KEY, JSON.stringify(shopNotes));
       localStorage.setItem(PRICE_KEY, JSON.stringify(pricelist));
+      localStorage.setItem(SUPPLIES_KEY, JSON.stringify(benchSupplies));
 
       if (db && !applyingRemoteSnapshot) {
         try {
@@ -3063,7 +3761,7 @@
     });
 
     /* =========================================================
-       VIEW 2: PARTS INVENTORY & EDIT TABS MANAGER
+       VIEW 3: PARTS INVENTORY & EDIT TABS MANAGER
        ========================================================= */
     const tabManagerModal = document.getElementById('tabManagerModalBackdrop');
 
@@ -3135,7 +3833,6 @@
             for (const targetRow of rows) {
               if (targetRow === draggingRow) continue;
               const rect = targetRow.getBoundingClientRect();
-              const midY = rect.top + rect.height / 2;
               if (moveEv.clientY >= rect.top && moveEv.clientY <= rect.bottom) {
                 const fromIdx = Number(draggingRow.dataset.catindex);
                 const toIdx = Number(targetRow.dataset.catindex);
@@ -3671,7 +4368,7 @@
     });
 
     /* =========================================================
-       VIEW 3: SERVICE PRICELIST
+       VIEW 4: SERVICE PRICELIST
        ========================================================= */
     function renderPricelist() {
       const q = priceSearchQuery.trim().toLowerCase();
@@ -3877,7 +4574,7 @@
     });
 
     /* =========================================================
-       VIEW 4: SHOP NOTES / BENCH REMINDERS
+       VIEW 5: SHOP NOTES / BENCH REMINDERS
        ========================================================= */
     function renderNotes() {
       const openCount = shopNotes.filter(n => !n.resolved).length;
@@ -3995,6 +4692,323 @@
     });
 
     /* =========================================================
+       VIEW 2 & VIEW 6: SHOP SUPPLIES & HOW TO MANUAL
+       ========================================================= */
+    document.getElementById('manualSubNav').addEventListener('click', (e) => {
+      const btn = e.target.closest('.manual-subtab');
+      if (!btn) return;
+      document.querySelectorAll('#manualSubNav .manual-subtab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.msub;
+      document.querySelectorAll('.manual-subview').forEach(v => v.classList.toggle('active', v.id === target));
+    });
+
+    // Procedures
+    document.getElementById('procFilters').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('pill')) return;
+      document.querySelectorAll('#procFilters .pill').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      procCat = e.target.dataset.cat;
+      renderProcedures();
+    });
+
+    document.getElementById('procSearch').addEventListener('input', renderProcedures);
+
+    window.toggleManualCard = function(id) {
+      const el = document.getElementById('mcard-' + id);
+      if (el) el.classList.toggle('open');
+    };
+
+    function renderProcedures() {
+      const q = document.getElementById('procSearch').value.toLowerCase().trim();
+      const list = document.getElementById('procList');
+      const filtered = BENCH_PROCEDURES.filter(p => {
+        const matchCat = procCat === 'All' || p.category === procCat;
+        const text = (p.title + ' ' + p.summary + ' ' + p.steps.join(' ')).toLowerCase();
+        return matchCat && (!q || text.includes(q));
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty-state">No matching repair procedures found.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => `
+        <div class="manual-card" id="mcard-${p.id}">
+          <div class="manual-card-header" onclick="toggleManualCard('${p.id}')">
+            <div>
+              <h3 class="duty-title" style="font-size:1.04rem; margin-bottom:4px;">${escapeHtml(p.title)}</h3>
+              <div style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:8px;">${escapeHtml(p.summary)}</div>
+              <div class="badge-row" style="margin-bottom:0;">
+                <span class="category-tag">${escapeHtml(p.category)}</span>
+                <span class="status-badge" style="background:var(--accent-brass-dim); color:var(--accent-brass);">${escapeHtml(p.source)}</span>
+              </div>
+            </div>
+            <span style="color:var(--accent-brass); font-weight:800; font-size:1.2rem;">+</span>
+          </div>
+          <div class="manual-card-body">
+            <h4>Bench Procedure</h4>
+            <ol>${p.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+            ${p.warning ? `<div class="manual-callout"><strong>Caution:</strong> ${escapeHtml(p.warning)}</div>` : ''}
+            ${p.tip ? `<div class="manual-callout tip"><strong>Bench Tip:</strong> ${escapeHtml(p.tip)}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Troubleshooter
+    document.getElementById('diagFilters').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('pill')) return;
+      document.querySelectorAll('#diagFilters .pill').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      diagInst = e.target.dataset.inst;
+      renderDiagnostics();
+    });
+
+    document.getElementById('diagSearch').addEventListener('input', renderDiagnostics);
+
+    function renderDiagnostics() {
+      const q = document.getElementById('diagSearch').value.toLowerCase().trim();
+      const list = document.getElementById('diagList');
+      const filtered = BENCH_DIAGNOSTICS.filter(d => {
+        const matchInst = diagInst === 'All' || d.instrument === diagInst;
+        const text = (d.instrument + ' ' + d.symptom + ' ' + d.cause + ' ' + d.fix).toLowerCase();
+        return matchInst && (!q || text.includes(q));
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty-state">No matching symptoms found.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(d => `
+        <div class="manual-card">
+          <div class="badge-row">
+            <span class="category-tag">${escapeHtml(d.instrument)}</span>
+            <span class="status-badge" style="background:var(--accent-brass-dim); color:var(--accent-brass);">${escapeHtml(d.source)}</span>
+          </div>
+          <h3 class="duty-title" style="font-size:1rem;">Symptom: ${escapeHtml(d.symptom)}</h3>
+          <div style="font-size:0.88rem; color:var(--status-today); margin-top:6px;"><strong>Probable Cause:</strong> ${escapeHtml(d.cause)}</div>
+          <div style="font-size:0.88rem; color:var(--status-ok); margin-top:4px;"><strong>Bench Fix:</strong> ${escapeHtml(d.fix)}</div>
+        </div>
+      `).join('');
+    }
+
+    // Thread Calculator
+    document.getElementById('calcScrewNum').addEventListener('input', () => {
+      const n = parseFloat(document.getElementById('calcScrewNum').value);
+      const out = document.getElementById('calcOutput');
+      if (isNaN(n) || n < 0 || n > 14) {
+        out.textContent = 'Enter a numbered screw size between 0 and 14.';
+        return;
+      }
+      const dia = ((n * 13) + 60) / 1000;
+      out.textContent = `#${n} Screw = ${dia.toFixed(3)}" Major Diameter (turn rod stock to ${dia.toFixed(3)}" before threading with die)`;
+    });
+
+    document.getElementById('calcMicIn').addEventListener('input', () => {
+      const mic = parseFloat(document.getElementById('calcMicIn').value);
+      const out = document.getElementById('calcOutput');
+      if (isNaN(mic) || mic < 0.05) {
+        document.getElementById('calcScrewNum').dispatchEvent(new Event('input'));
+        return;
+      }
+      const code = Math.round((mic - 0.060) / 0.013);
+      out.textContent = `${mic.toFixed(3)}" Micrometer Reading → Approx. #${code} Screw Size (match TPI with thread gauge or tap)`;
+    });
+
+    // Shop Supplies Tracker
+    document.getElementById('supplyFilters').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('pill')) return;
+      document.querySelectorAll('#supplyFilters .pill').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      supplyCat = e.target.dataset.scat;
+      renderSupplies();
+    });
+
+    document.getElementById('supplySearch').addEventListener('input', renderSupplies);
+
+    document.getElementById('btnSupplyLowOnly').addEventListener('click', () => {
+      supplyLowOnly = !supplyLowOnly;
+      document.getElementById('btnSupplyLowOnly').classList.toggle('active', supplyLowOnly);
+      renderSupplies();
+    });
+
+    window.adjustBenchSupplyQty = function(id, delta) {
+      const item = benchSupplies.find(s => s.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, (Number(item.qty) || 0) + delta);
+      saveAllState();
+      playChime(delta < 0 ? 'take' : 'done');
+      renderSupplies();
+    };
+
+    function renderSupplies() {
+      const q = document.getElementById('supplySearch').value.toLowerCase().trim();
+      const list = document.getElementById('supplyList');
+
+      let lowCount = 0;
+      let outCount = 0;
+      benchSupplies.forEach(s => {
+        if (s.qty === 0) outCount++;
+        else if (s.qty <= s.min) lowCount++;
+      });
+
+      document.getElementById('supStatTotal').textContent = benchSupplies.length;
+      document.getElementById('supStatLow').textContent = lowCount;
+      document.getElementById('supStatOut').textContent = outCount;
+
+      const alertTotal = lowCount + outCount;
+      const navBadge = document.getElementById('navSuppliesAlertBadge');
+      navBadge.textContent = `${alertTotal} Low`;
+      navBadge.style.display = alertTotal > 0 ? 'inline-block' : 'none';
+
+      const filtered = benchSupplies.filter(s => {
+        const matchCat = supplyCat === 'All' || s.cat === supplyCat;
+        const matchLow = !supplyLowOnly || s.qty <= s.min;
+        const text = (s.name + ' ' + s.cat + ' ' + (s.note || '')).toLowerCase();
+        return matchCat && matchLow && (!q || text.includes(q));
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty-state">No shop supplies match the current filter.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(s => {
+        const isOut = s.qty === 0;
+        const isLow = !isOut && s.qty <= s.min;
+        const statusClass = isOut ? 'out-stock' : (isLow ? 'low-stock' : '');
+        const pill = isOut
+          ? '<span class="status-badge" style="background:var(--status-overdue-bg); color:var(--status-overdue);">Out of Stock</span>'
+          : (isLow
+              ? '<span class="status-badge" style="background:var(--status-today-bg); color:var(--status-today);">Low Stock</span>'
+              : '<span class="status-badge" style="background:var(--status-ok-bg); color:var(--status-ok);">In Stock</span>');
+
+        return `
+          <div class="supply-card ${statusClass}">
+            <div style="flex:1; min-width:220px;">
+              <div class="badge-row" style="margin-bottom:4px;">
+                <strong style="font-size:0.96rem;">${escapeHtml(s.name)}</strong>
+                ${pill}
+              </div>
+              <div style="font-size:0.8rem; color:var(--text-secondary);">
+                ${escapeHtml(s.cat)} · Reorder at ≤ ${s.min} ${escapeHtml(s.unit)}${s.note ? ' · ' + escapeHtml(s.note) : ''}
+              </div>
+              <div style="margin-top:8px; display:flex; gap:6px;">
+                <button type="button" class="btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="openSupplyModal('${s.id}')">✎ Edit</button>
+                <button type="button" class="btn-danger" style="padding:4px 9px; font-size:0.78rem;" onclick="deleteBenchSupply('${s.id}')">✕ Delete</button>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="qty-controls">
+                <button type="button" class="btn-take" ${s.qty <= 0 ? 'disabled' : ''} onclick="adjustBenchSupplyQty('${s.id}', -1)">− 1</button>
+                <span style="min-width:34px; text-align:center; font-weight:800; font-size:1rem;">${s.qty}</span>
+                <button type="button" class="btn-add-stock" onclick="adjustBenchSupplyQty('${s.id}', 1)">+ 1</button>
+              </div>
+              <div style="font-size:0.74rem; color:var(--text-muted); margin-top:4px;">${escapeHtml(s.unit)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const supplyModal = document.getElementById('supplyModalBackdrop');
+    window.openSupplyModal = function(id = null) {
+      if (id) {
+        const item = benchSupplies.find(s => s.id === id);
+        if (!item) return;
+        document.getElementById('supplyModalTitle').textContent = 'Edit Shop Supply';
+        document.getElementById('editSupplyId').value = item.id;
+        document.getElementById('supName').value = item.name;
+        document.getElementById('supCat').value = item.cat;
+        document.getElementById('supQty').value = item.qty;
+        document.getElementById('supMin').value = item.min;
+        document.getElementById('supUnit').value = item.unit;
+        document.getElementById('supNote').value = item.note || '';
+      } else {
+        document.getElementById('supplyModalTitle').textContent = 'Add Shop Supply';
+        document.getElementById('editSupplyId').value = '';
+        document.getElementById('supName').value = '';
+        document.getElementById('supCat').value = 'Woodwind Pads & Cork';
+        document.getElementById('supQty').value = 10;
+        document.getElementById('supMin').value = 5;
+        document.getElementById('supUnit').value = 'pcs';
+        document.getElementById('supNote').value = '';
+      }
+      supplyModal.classList.add('open');
+    };
+
+    document.getElementById('openAddSupplyBtn').addEventListener('click', () => openSupplyModal(null));
+    document.getElementById('closeSupplyModalBtn').addEventListener('click', () => supplyModal.classList.remove('open'));
+
+    document.getElementById('supplyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editSupplyId').value;
+      const name = document.getElementById('supName').value.trim();
+      if (!name) return;
+
+      const payload = {
+        id: id || ('s' + Date.now()),
+        name,
+        cat: document.getElementById('supCat').value,
+        qty: Math.max(0, parseInt(document.getElementById('supQty').value, 10) || 0),
+        min: Math.max(0, parseInt(document.getElementById('supMin').value, 10) || 0),
+        unit: document.getElementById('supUnit').value.trim() || 'pcs',
+        note: document.getElementById('supNote').value.trim()
+      };
+
+      if (id) {
+        const idx = benchSupplies.findIndex(s => s.id === id);
+        if (idx !== -1) benchSupplies[idx] = payload;
+      } else {
+        benchSupplies.unshift(payload);
+      }
+
+      saveAllState();
+      supplyModal.classList.remove('open');
+      renderSupplies();
+    });
+
+    window.deleteBenchSupply = function(id) {
+      if (!confirm('Delete this shop supply item?')) return;
+      benchSupplies = benchSupplies.filter(s => s.id !== id);
+      saveAllState();
+      renderSupplies();
+    };
+
+    document.getElementById('resetSupplyDefaultsBtn').addEventListener('click', () => {
+      if (!confirm('Reset Shop Supplies list back to default bench consumables?')) return;
+      benchSupplies = getDefaultBenchSupplies();
+      saveAllState();
+      renderSupplies();
+    });
+
+    document.getElementById('exportSupplyCsvBtn').addEventListener('click', () => {
+      const rows = [['Item Name', 'Category', 'Qty', 'Reorder Point', 'Unit', 'Status', 'Notes']];
+      benchSupplies.forEach(s => {
+        const status = s.qty === 0 ? 'OUT OF STOCK' : (s.qty <= s.min ? 'LOW STOCK' : 'IN STOCK');
+        rows.push([
+          `"${s.name.replace(/"/g, '""')}"`,
+          `"${s.cat}"`,
+          s.qty,
+          s.min,
+          `"${s.unit}"`,
+          status,
+          `"${(s.note || '').replace(/"/g, '""')}"`
+        ]);
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `BenchCheck_Supplies_${shopId}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    /* =========================================================
        TOAST, UNDO & BACKUP
        ========================================================= */
     function showToast(msg, allowUndo) {
@@ -4061,20 +5075,25 @@
       invLogs = [];
       shopNotes = getDefaultNotes();
       pricelist = getDefaultPricelist();
+      benchSupplies = getDefaultBenchSupplies();
       activeInvCategory = invCategories[0];
       saveAllState();
       renderDuties();
       renderInventory();
       renderPricelist();
       renderNotes();
+      renderSupplies();
       backupModal.classList.remove('open');
     });
 
     // Initial Render & Live Sync Connection
     renderDuties();
+    renderSupplies();
     renderInventory();
     renderPricelist();
     renderNotes();
+    renderProcedures();
+    renderDiagnostics();
     connectFirestoreRoom();
   </script>
 </body>
