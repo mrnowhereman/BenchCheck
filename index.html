@@ -1,0 +1,3314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>BenchCheck — Repair Shop Operations Hub</title>
+  <style>
+    :root {
+      --bg-primary: #121417;
+      --bg-secondary: #1b1f24;
+      --bg-card: #22272e;
+      --bg-card-hover: #282e37;
+      --bg-header: linear-gradient(180deg, #1d2228 0%, #16191d 100%);
+      --bg-meta: rgba(0, 0, 0, 0.25);
+      --border: #323944;
+      --text-primary: #f0f3f6;
+      --text-secondary: #9aa5b4;
+      --text-muted: #687382;
+      --accent-brass: #d4a359;
+      --accent-brass-text: #141619;
+      --accent-brass-dim: rgba(212, 163, 89, 0.16);
+      --tech-andrew: #38bdf8;
+      --tech-andrew-bg: rgba(56, 189, 248, 0.15);
+      --tech-cole: #a78bfa;
+      --tech-cole-bg: rgba(167, 139, 250, 0.16);
+      --status-overdue: #ef4444;
+      --status-overdue-bg: rgba(239, 68, 68, 0.14);
+      --status-today: #f59e0b;
+      --status-today-bg: rgba(245, 158, 11, 0.15);
+      --status-upcoming: #38bdf8;
+      --status-upcoming-bg: rgba(56, 189, 248, 0.14);
+      --status-ok: #10b981;
+      --status-ok-bg: rgba(16, 185, 129, 0.14);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    body.light-theme {
+      --bg-primary: #f3f5f8;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-header: linear-gradient(180deg, #ffffff 0%, #f6f8fa 100%);
+      --bg-meta: #f1f4f8;
+      --border: #d8dee6;
+      --text-primary: #171c23;
+      --text-secondary: #4e5968;
+      --text-muted: #788494;
+      --accent-brass: #b47b2b;
+      --accent-brass-text: #ffffff;
+      --accent-brass-dim: rgba(180, 123, 43, 0.13);
+      --tech-andrew: #0284c7;
+      --tech-andrew-bg: rgba(2, 132, 199, 0.12);
+      --tech-cole: #7c3aed;
+      --tech-cole-bg: rgba(124, 58, 237, 0.12);
+      --status-overdue: #dc2626;
+      --status-overdue-bg: rgba(220, 38, 38, 0.11);
+      --status-today: #d97706;
+      --status-today-bg: rgba(217, 119, 6, 0.13);
+      --status-upcoming: #0284c7;
+      --status-upcoming-bg: rgba(2, 132, 199, 0.12);
+      --status-ok: #059669;
+      --status-ok-bg: rgba(5, 150, 105, 0.12);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.45;
+      padding-bottom: env(safe-area-inset-bottom, 28px);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Header */
+    header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top, 10px) + 12px) 20px 0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-top {
+      max-width: 1180px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: var(--accent-brass-dim);
+      border: 1px solid var(--accent-brass);
+      display: grid;
+      place-items: center;
+      color: var(--accent-brass);
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-meta);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .sync-pill.live {
+      background: var(--status-ok-bg);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--status-ok);
+    }
+
+    .sync-pill.local {
+      background: var(--status-today-bg);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: var(--status-today);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .shop-room-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-meta);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 6px 3px 10px;
+      font-size: 0.78rem;
+    }
+
+    .shop-room-box label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .shop-room-box input {
+      width: 112px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .active-tech-switch {
+      display: inline-flex;
+      background: var(--bg-meta);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      align-items: center;
+    }
+
+    .active-tech-switch span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 0 8px;
+      text-transform: uppercase;
+    }
+
+    .tech-toggle-opt {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .tech-toggle-opt.active-andrew {
+      background: var(--tech-andrew-bg);
+      color: var(--tech-andrew);
+    }
+
+    .tech-toggle-opt.active-cole {
+      background: var(--tech-cole-bg);
+      color: var(--tech-cole);
+    }
+
+    /* Primary App Mode Tabs */
+    .main-nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .main-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .main-tab {
+      padding: 10px 16px;
+      border-radius: 10px 10px 0 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      border-bottom: none;
+      position: relative;
+      bottom: -1px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .main-tab.active {
+      background: var(--bg-primary);
+      color: var(--accent-brass);
+      border-color: var(--border);
+    }
+
+    .tab-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-brass-dim);
+      color: var(--accent-brass);
+      margin-left: 4px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 9px 13px;
+      transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent-brass);
+      color: var(--accent-brass-text);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 9px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      background: rgba(128, 128, 128, 0.12);
+    }
+
+    .btn-danger {
+      background: var(--status-overdue-bg);
+      color: var(--status-overdue);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-reverse {
+      background: var(--status-today-bg);
+      color: var(--status-today);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 9px 11px;
+      font-size: 0.84rem;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* =========================================
+       TOP-OF-HOME BLATANT REMINDER BANNER
+       ========================================= */
+    .home-reminders-banner {
+      background: linear-gradient(135deg, var(--status-today-bg) 0%, var(--accent-brass-dim) 100%);
+      border: 2px solid var(--status-today);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .home-reminders-banner.hidden {
+      display: none;
+    }
+
+    .banner-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .banner-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .banner-tag {
+      background: var(--status-today);
+      color: #121417;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .banner-heading {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .banner-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 10px;
+    }
+
+    .banner-reminder-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--status-today);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .banner-reminder-card.pinned {
+      border-left-color: var(--accent-brass);
+    }
+
+    .banner-reminder-text {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .banner-reminder-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn-rem-done {
+      background: var(--status-ok-bg);
+      color: var(--status-ok);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .btn-rem-dismiss {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .btn-rem-dismiss:hover {
+      color: var(--text-primary);
+      border-color: var(--text-secondary);
+    }
+
+    /* Summary Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .stat-card.active-filter {
+      border-color: var(--accent-brass);
+      box-shadow: 0 0 0 1px var(--accent-brass);
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-overdue .stat-value { color: var(--status-overdue); }
+    .stat-today .stat-value { color: var(--status-today); }
+    .stat-upcoming .stat-value { color: var(--status-upcoming); }
+    .stat-ok .stat-value { color: var(--status-ok); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-group-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .pill {
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .pill.active {
+      background: var(--accent-brass-dim);
+      color: var(--accent-brass);
+      border-color: var(--accent-brass);
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 240px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent-brass);
+    }
+
+    /* Duty Cards */
+    .duty-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .duty-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .duty-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+    }
+
+    .duty-card.status-overdue::before { background: var(--status-overdue); }
+    .duty-card.status-today::before { background: var(--status-today); }
+    .duty-card.status-upcoming::before { background: var(--status-upcoming); }
+    .duty-card.status-ok::before { background: var(--status-ok); }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .status-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status-overdue .status-badge { background: var(--status-overdue-bg); color: var(--status-overdue); }
+    .status-today .status-badge { background: var(--status-today-bg); color: var(--status-today); }
+    .status-upcoming .status-badge { background: var(--status-upcoming-bg); color: var(--status-upcoming); }
+    .status-ok .status-badge { background: var(--status-ok-bg); color: var(--status-ok); }
+
+    .category-tag {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      background: var(--bg-meta);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .tech-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid transparent;
+    }
+
+    .tech-Andrew {
+      background: var(--tech-andrew-bg);
+      color: var(--tech-andrew);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .tech-Cole {
+      background: var(--tech-cole-bg);
+      color: var(--tech-cole);
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+
+    .tech-Either {
+      background: var(--accent-brass-dim);
+      color: var(--accent-brass);
+      border-color: rgba(212, 163, 89, 0.35);
+    }
+
+    .duty-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .duty-notes {
+      margin: 6px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .duty-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--bg-meta);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      border: 1px solid var(--border);
+    }
+
+    .meta-item span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .meta-item strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .btn-complete {
+      flex: 1;
+      justify-content: center;
+      background: var(--status-ok-bg);
+      color: var(--status-ok);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .status-overdue .btn-complete,
+    .status-today .btn-complete {
+      background: var(--accent-brass);
+      color: var(--accent-brass-text);
+      border: none;
+    }
+
+    /* =========================================
+       INVENTORY TAB STYLES
+       ========================================= */
+    .inv-category-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      scrollbar-width: thin;
+    }
+
+    .inv-cat-tab {
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 15px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .inv-cat-tab.active {
+      background: var(--accent-brass);
+      color: var(--accent-brass-text);
+      border-color: var(--accent-brass);
+    }
+
+    .inv-cat-tab.add-cat {
+      border-style: dashed;
+      color: var(--accent-brass);
+    }
+
+    .inv-controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      background: var(--bg-secondary);
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+    }
+
+    .inv-controls-left {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .brand-folders {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand-folder {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .brand-folder-header {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand-folder.collapsed .brand-folder-header {
+      border-bottom: none;
+    }
+
+    .brand-folder.collapsed .brand-folder-body {
+      display: none;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .folder-chevron {
+      font-size: 0.85rem;
+      color: var(--accent-brass);
+      width: 18px;
+      display: inline-block;
+      transition: transform 0.15s ease;
+    }
+
+    .brand-folder.collapsed .folder-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+    }
+
+    .folder-pill {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-meta);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .folder-pill.low {
+      background: var(--status-today-bg);
+      color: var(--status-today);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .brand-folder-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .parts-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .parts-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .parts-table th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-meta);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .parts-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .parts-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .parts-table tr:hover td {
+      background: rgba(128, 128, 128, 0.04);
+    }
+
+    .part-sku {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--accent-brass);
+      white-space: nowrap;
+    }
+
+    .part-desc {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .part-subnote {
+      display: block;
+      font-size: 0.77rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .part-cost {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .stock-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 54px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stock-ok {
+      background: var(--status-ok-bg);
+      color: var(--status-ok);
+    }
+
+    .stock-low {
+      background: var(--status-today-bg);
+      color: var(--status-today);
+    }
+
+    .stock-out {
+      background: var(--status-overdue-bg);
+      color: var(--status-overdue);
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-take {
+      background: var(--status-overdue-bg);
+      color: var(--status-overdue);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .btn-take:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-add-stock {
+      background: var(--status-ok-bg);
+      color: var(--status-ok);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* =========================================
+       MESSAGING / SHOP NOTES TAB STYLES
+       ========================================= */
+    .composer-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .composer-top {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .composer-textarea {
+      width: 100%;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.94rem;
+      resize: vertical;
+      min-height: 68px;
+      outline: none;
+    }
+
+    .composer-textarea:focus {
+      border-color: var(--accent-brass);
+    }
+
+    .composer-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    .note-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .note-card.pinned {
+      border-color: var(--accent-brass);
+      background: linear-gradient(180deg, var(--accent-brass-dim) 0%, var(--bg-card) 42%);
+    }
+
+    .note-card.resolved {
+      opacity: 0.72;
+    }
+
+    .note-body {
+      margin: 0;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note-card.resolved .note-body {
+      text-decoration: line-through;
+    }
+
+    .note-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    /* History Drawer / Section */
+    .history-panel {
+      margin-top: 26px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-meta);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .log-item-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .log-item-time {
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 490px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent-brass);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .signoff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .signoff-btn {
+      padding: 18px 14px;
+      border-radius: var(--radius-md);
+      font-size: 1.05rem;
+      justify-content: center;
+      flex-direction: column;
+      gap: 4px;
+      border: 2px solid var(--border);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
+
+    .signoff-btn.andrew:hover,
+    .signoff-btn.andrew.recommended {
+      border-color: var(--tech-andrew);
+      background: var(--tech-andrew-bg);
+    }
+
+    .signoff-btn.cole:hover,
+    .signoff-btn.cole.recommended {
+      border-color: var(--tech-cole);
+      background: var(--tech-cole-bg);
+    }
+
+    .signoff-sub {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: var(--bg-secondary);
+      border: 1px solid var(--accent-brass);
+      color: var(--text-primary);
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 60;
+      transition: transform 0.22s ease;
+      font-size: 0.88rem;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-secondary);
+      background: var(--bg-secondary);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 760px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .duty-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">⚙</div>
+        <div>
+          <h1>BenchCheck</h1>
+          <div class="subtitle">
+            <span id="todayDateLabel">Instrument Repair Shop Operations</span>
+            <span class="sync-pill local" id="syncStatusPill">Local Only</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="shop-room-box" title="Share this Shop ID across devices so everyone sees live updates">
+          <label for="shopIdInput">Shop ID:</label>
+          <input type="text" id="shopIdInput" value="HH-SHOP-01" />
+          <button type="button" class="btn-ghost" style="padding:4px 7px; font-size:0.74rem;" id="applyShopIdBtn">Sync</button>
+        </div>
+
+        <div class="active-tech-switch" title="Select who is currently active on this device">
+          <span>Active:</span>
+          <button type="button" class="tech-toggle-opt active-andrew" id="activeAndrewBtn">Andrew</button>
+          <button type="button" class="tech-toggle-opt" id="activeColeBtn">Cole</button>
+        </div>
+
+        <button class="btn-secondary" id="themeToggleBtn" title="Switch Light / Dark Theme">☀️ Light</button>
+        <button class="btn-secondary" id="soundToggleBtn" title="Toggle audio chime">🔔 Sound</button>
+        <button class="btn-secondary" id="backupBtn">⇄ Data</button>
+      </div>
+    </div>
+
+    <!-- Primary Mode Tabs -->
+    <nav class="main-nav">
+      <button type="button" class="main-tab active" data-view="dutiesView">
+        🛠 Shop Duties <span class="tab-badge" id="navDutyBadge">0</span>
+      </button>
+      <button type="button" class="main-tab" data-view="inventoryView">
+        📦 Parts Inventory <span class="tab-badge" id="navLowStockBadge">0 Low</span>
+      </button>
+      <button type="button" class="main-tab" data-view="notesView">
+        💬 Shop Notes <span class="tab-badge" id="navNotesBadge">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- =========================================================
+         VIEW 1: SHOP DUTIES (HOME PAGE)
+         ========================================================= -->
+    <section id="dutiesView" class="view-section active">
+      <!-- Blatant Top-of-Home Reminders Banner -->
+      <div class="home-reminders-banner" id="homeRemindersBanner">
+        <div class="banner-header">
+          <div class="banner-title-wrap">
+            <span class="banner-tag">⚑ Shop Reminders</span>
+            <h2 class="banner-heading" id="bannerHeading">Active Bench Notes</h2>
+          </div>
+          <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.78rem;" id="jumpToNotesTabBtn">+ Leave a Note</button>
+        </div>
+        <div class="banner-cards" id="homeRemindersCards"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-overdue" data-filter="overdue">
+          <span class="stat-label">Overdue</span>
+          <span class="stat-value" id="countOverdue">0</span>
+        </div>
+        <div class="stat-card stat-today" data-filter="today">
+          <span class="stat-label">Due Today</span>
+          <span class="stat-value" id="countToday">0</span>
+        </div>
+        <div class="stat-card stat-upcoming" data-filter="upcoming">
+          <span class="stat-label">Due Soon (≤ 3d)</span>
+          <span class="stat-value" id="countUpcoming">0</span>
+        </div>
+        <div class="stat-card stat-ok" data-filter="all">
+          <span class="stat-label">Total Duties</span>
+          <span class="stat-value" id="countTotal">0</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="filter-pills" id="techPills">
+            <span class="filter-group-label">Tech:</span>
+            <button class="pill active" data-tech="ALL">All Team</button>
+            <button class="pill" data-tech="Andrew">Andrew</button>
+            <button class="pill" data-tech="Cole">Cole</button>
+            <button class="pill" data-tech="Either">Either / Shared</button>
+          </div>
+
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <div class="search-box">
+              <input type="search" id="searchInput" placeholder="Filter duties or notes..." />
+            </div>
+            <button class="btn-primary" id="openAddModalBtn">+ Add Duty</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="filter-pills" id="categoryPills">
+            <span class="filter-group-label">Area:</span>
+            <button class="pill active" data-cat="ALL">All Areas</button>
+            <button class="pill" data-cat="Machinery & Air">Machinery & Air</button>
+            <button class="pill" data-cat="Chem & Ultrasonic">Chem & Ultrasonic</button>
+            <button class="pill" data-cat="Shop Floor">Shop Floor</button>
+            <button class="pill" data-cat="Bench & Tools">Bench & Tools</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="duty-list" id="dutyList"></div>
+
+      <div class="history-panel">
+        <div class="history-header">
+          <h2>Recent Shop Log (Duties & Completed Reminders)</h2>
+          <button class="btn-ghost" id="clearLogBtn">Clear Log</button>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: PARTS INVENTORY
+         ========================================================= -->
+    <section id="inventoryView" class="view-section">
+      <div class="stats-grid">
+        <div class="stat-card stat-ok">
+          <span class="stat-label">Total Part SKUs</span>
+          <span class="stat-value" id="invCountSkus">0</span>
+        </div>
+        <div class="stat-card stat-upcoming">
+          <span class="stat-label">Total Parts In Stock</span>
+          <span class="stat-value" id="invCountUnits">0</span>
+        </div>
+        <div class="stat-card stat-today" id="invStatLow">
+          <span class="stat-label">Low / Out of Stock</span>
+          <span class="stat-value" id="invCountLow">0</span>
+        </div>
+        <div class="stat-card stat-ok">
+          <span class="stat-label">Est. Stock Value</span>
+          <span class="stat-value" id="invTotalValue">$0</span>
+        </div>
+      </div>
+
+      <div class="inv-category-bar" id="invCategoryBar"></div>
+
+      <div class="inv-controls-bar">
+        <div class="inv-controls-left">
+          <div class="search-box" style="max-width: 360px;">
+            <input type="search" id="invSearchInput" placeholder="Search item #, part description, or brand..." />
+          </div>
+          <button type="button" class="pill" id="invLowOnlyBtn">⚠ Low Stock Only</button>
+          <label style="font-size:0.8rem; color:var(--text-secondary); display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="checkbox" id="invGlobalSearchChk" /> Search all instruments
+          </label>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" id="openAddBrandBtn">+ Add Brand Folder</button>
+          <button type="button" class="btn-primary" id="openAddPartBtn">+ Add Part</button>
+        </div>
+      </div>
+
+      <div class="brand-folders" id="brandFoldersContainer"></div>
+
+      <div class="history-panel">
+        <div class="history-header">
+          <h2>Recent Parts Activity (Take / Add Log)</h2>
+          <button class="btn-ghost" id="clearInvLogBtn">Clear Log</button>
+        </div>
+        <div class="log-list" id="invLogList"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: SHOP NOTES / BENCH REMINDERS
+         ========================================================= -->
+    <section id="notesView" class="view-section">
+      <div class="composer-card">
+        <form id="noteForm">
+          <div class="composer-top">
+            <div class="form-group" style="margin:0; min-width:160px;">
+              <label for="noteToSelect">For / Tag</label>
+              <select id="noteToSelect">
+                <option value="Cole">For Cole</option>
+                <option value="Andrew">For Andrew</option>
+                <option value="Either">Both / Whole Shop</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0; flex:1; min-width:200px;">
+              <label for="noteTitleInput">Short Subject (Optional)</label>
+              <input type="text" id="noteTitleInput" placeholder="e.g., Ultrasonic tank, Customer pickup, Compressor..." />
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; font-weight:600; color:var(--accent-brass); cursor:pointer; margin-top:16px;">
+              <input type="checkbox" id="notePinCheck" /> Pin to Top
+            </label>
+          </div>
+
+          <textarea class="composer-textarea" id="noteBodyInput" placeholder="Leave a reminder or bench note—it will appear right at the top of the home page..." required></textarea>
+
+          <div class="composer-footer">
+            <span style="font-size:0.8rem; color:var(--text-secondary);">
+              Posting as <strong id="noteAuthorLabel">Andrew</strong>
+            </span>
+            <button type="submit" class="btn-primary">Post Reminder</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="filter-pills" id="noteFilterPills">
+            <button type="button" class="pill active" data-notefilter="active">All Open Notes</button>
+            <button type="button" class="pill" data-notefilter="for-Andrew">For Andrew</button>
+            <button type="button" class="pill" data-notefilter="for-Cole">For Cole</button>
+            <button type="button" class="pill" data-notefilter="resolved">Completed / History</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-grid" id="notesGrid"></div>
+    </section>
+  </main>
+
+  <!-- Tech Sign-Off Modal for Duties -->
+  <div class="modal-backdrop" id="signoffModalBackdrop">
+    <div class="modal" style="max-width: 400px; text-align: center;">
+      <h2 style="margin-bottom: 6px;">Who Completed This Duty?</h2>
+      <p id="signoffDutyName" style="color: var(--text-secondary); font-size: 0.92rem; margin-top: 0;"></p>
+      <div class="signoff-grid">
+        <button type="button" class="signoff-btn andrew" id="confirmAndrewBtn">
+          <span>Andrew</span>
+          <span class="signoff-sub">Lead Tech</span>
+        </button>
+        <button type="button" class="signoff-btn cole" id="confirmColeBtn">
+          <span>Cole</span>
+          <span class="signoff-sub">Apprentice</span>
+        </button>
+      </div>
+      <button type="button" class="btn-secondary" id="cancelSignoffBtn" style="width: 100%; justify-content: center;">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Add / Edit Duty Modal -->
+  <div class="modal-backdrop" id="dutyModalBackdrop">
+    <div class="modal">
+      <h2 id="modalTitle">Add Shop Duty</h2>
+      <form id="dutyForm">
+        <input type="hidden" id="dutyId" />
+        <div class="form-group">
+          <label for="dutyTitle">Duty Name</label>
+          <input type="text" id="dutyTitle" placeholder="e.g., Drain air compressor tank" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dutyTech">Assigned To</label>
+            <select id="dutyTech">
+              <option value="Either">Either (Andrew or Cole)</option>
+              <option value="Andrew">Andrew</option>
+              <option value="Cole">Cole</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dutyCategory">Shop Area</label>
+            <select id="dutyCategory">
+              <option value="Machinery & Air">Machinery & Air</option>
+              <option value="Chem & Ultrasonic">Chem & Ultrasonic</option>
+              <option value="Shop Floor">Shop Floor</option>
+              <option value="Bench & Tools">Bench & Tools</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dutyIntervalPreset">Repeat Every</label>
+            <select id="dutyIntervalPreset">
+              <option value="1">Daily (1 day)</option>
+              <option value="3">Every 3 days</option>
+              <option value="7" selected>Weekly (7 days)</option>
+              <option value="14">Bi-Weekly (14 days)</option>
+              <option value="30">Monthly (30 days)</option>
+              <option value="custom">Custom days...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dutyNextDue">Next Due Date</label>
+            <input type="date" id="dutyNextDue" required />
+          </div>
+        </div>
+
+        <div class="form-group" id="customDaysGroup" style="display:none;">
+          <label for="dutyCustomDays">Custom Interval (Days)</label>
+          <input type="number" id="dutyCustomDays" min="1" max="365" value="10" />
+        </div>
+
+        <div class="form-group">
+          <label for="dutyNotes">Procedure / Notes</label>
+          <textarea id="dutyNotes" rows="3" placeholder="Filter check, valve location, solution ratio, etc."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="closeModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Duty</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Part Modal -->
+  <div class="modal-backdrop" id="partModalBackdrop">
+    <div class="modal">
+      <h2 id="partModalTitle">Add Small Part</h2>
+      <form id="partForm">
+        <input type="hidden" id="partId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="partCategorySelect">Instrument Family</label>
+            <select id="partCategorySelect" required></select>
+          </div>
+          <div class="form-group">
+            <label for="partBrandInput">Brand Folder</label>
+            <input type="text" id="partBrandInput" list="brandDatalist" placeholder="e.g., Yamaha, Bach..." required />
+            <datalist id="brandDatalist"></datalist>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="partItemNum">Item / OEM Number</label>
+            <input type="text" id="partItemNum" placeholder="e.g., YAC-1024P or B36-21" required />
+          </div>
+          <div class="form-group">
+            <label for="partCost">Unit Cost ($)</label>
+            <input type="number" id="partCost" step="0.01" min="0" placeholder="0.00" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="partDesc">Part Description</label>
+          <input type="text" id="partDesc" placeholder="e.g., Monel Valve Guide, Pivot Screw, Water Key Cork..." required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="partQty">Quantity On Hand</label>
+            <input type="number" id="partQty" min="0" step="1" value="10" required />
+          </div>
+          <div class="form-group">
+            <label for="partMinQty">Low-Stock Alert At (≤)</label>
+            <input type="number" id="partMinQty" min="0" step="1" value="3" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="partBinNote">Drawer / Bin Location or Fit Notes (Optional)</label>
+          <input type="text" id="partBinNote" placeholder="e.g., Drawer B-4 · Fits YTR-2330 / 4335G" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="closePartModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Part</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Brand Folder / Category Modal -->
+  <div class="modal-backdrop" id="folderModalBackdrop">
+    <div class="modal" style="max-width: 400px;">
+      <h2 id="folderModalTitle">Add Brand Folder</h2>
+      <form id="folderForm">
+        <input type="hidden" id="folderMode" value="brand" />
+        <div class="form-group" id="folderCatSelectGroup">
+          <label for="folderTargetCat">Instrument Tab</label>
+          <select id="folderTargetCat"></select>
+        </div>
+        <div class="form-group">
+          <label for="folderNameInput" id="folderNameLabel">Brand Name</label>
+          <input type="text" id="folderNameInput" placeholder="e.g., Miraphone, Besson, Antigua..." required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="closeFolderModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Data / Backup Modal -->
+  <div class="modal-backdrop" id="backupModalBackdrop">
+    <div class="modal">
+      <h2>Shop Data & Backup</h2>
+      <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:0;">
+        Includes all Duties, Parts Inventory, and Shop Notes for Shop ID <strong id="backupShopIdLabel">HH-SHOP-01</strong>.
+      </p>
+      <div class="form-group">
+        <textarea id="backupJsonBox" rows="8" style="font-family: monospace; font-size: 0.76rem;"></textarea>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between;">
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-secondary" id="copyJsonBtn">Copy JSON</button>
+          <button type="button" class="btn-primary" id="importJsonBtn">Load JSON</button>
+        </div>
+        <button type="button" class="btn-danger" id="resetDefaultsBtn">Reset All Defaults</button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="closeBackupBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <span id="toastMsg">Done!</span>
+    <button class="btn-ghost" id="undoBtn" style="color: var(--accent-brass); padding: 4px 8px;">↺ Reverse</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+    // =========================================================
+    // FIREBASE WEB APP CONFIG FOR LIVE MULTI-DEVICE SYNC
+    // =========================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDZWldVqsuhl5petKCYoOYyr1MJUIFDczo",
+      authDomain: "bench-check-d6a33.firebaseapp.com",
+      projectId: "bench-check-d6a33",
+      storageBucket: "bench-check-d6a33.firebasestorage.app",
+      messagingSenderId: "603924682072",
+      appId: "1:603924682072:web:eb5d3341829f1e9cc5c12d"
+    };
+
+    const STORAGE_KEY = 'benchcheck_duties_v6';
+    const LOG_KEY = 'benchcheck_logs_v6';
+    const INV_CATS_KEY = 'benchcheck_inv_cats_v6';
+    const INV_BRANDS_KEY = 'benchcheck_inv_brands_v6';
+    const INV_PARTS_KEY = 'benchcheck_inv_parts_v6';
+    const INV_LOGS_KEY = 'benchcheck_inv_logs_v6';
+    const NOTES_KEY = 'benchcheck_notes_v6';
+    const SOUND_KEY = 'benchcheck_sound_v6';
+    const THEME_KEY = 'benchcheck_theme_v6';
+    const ACTIVE_TECH_KEY = 'benchcheck_active_tech_v6';
+    const SHOP_ID_KEY = 'benchcheck_shop_id_v6';
+
+    function toLocalDateStr(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + Number(days));
+      return toLocalDateStr(dt);
+    }
+
+    function diffDaysFromToday(dateStr) {
+      const todayStr = toLocalDateStr(new Date());
+      const [ty, tm, td] = todayStr.split('-').map(Number);
+      const [dy, dm, dd] = dateStr.split('-').map(Number);
+      const todayMs = new Date(ty, tm - 1, td).getTime();
+      const dueMs = new Date(dy, dm - 1, dd).getTime();
+      return Math.round((dueMs - todayMs) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return 'Never';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =========================================================
+       DEFAULT DATA
+       ========================================================= */
+    function getDefaultDuties() {
+      const today = toLocalDateStr();
+      return [
+        {
+          id: 'duty-1',
+          title: 'Sweep the Shop Floor',
+          category: 'Shop Floor',
+          intervalDays: 1,
+          nextDue: today,
+          lastDone: addDays(today, -1),
+          lastDoneBy: 'Cole',
+          tech: 'Cole',
+          notes: 'Sweep around workbenches, buffing station, and lathe/mill area before closing.',
+          historyStack: []
+        },
+        {
+          id: 'duty-2',
+          title: 'Drain the Air Compressor',
+          category: 'Machinery & Air',
+          intervalDays: 7,
+          nextDue: today,
+          lastDone: addDays(today, -7),
+          lastDoneBy: 'Andrew',
+          tech: 'Either',
+          notes: 'Open bottom tank petcock valve to bleed moisture buildup; verify pressure regulator & water trap.',
+          historyStack: []
+        },
+        {
+          id: 'duty-3',
+          title: 'Clean Out Dust Collector',
+          category: 'Machinery & Air',
+          intervalDays: 14,
+          nextDue: addDays(today, 2),
+          lastDone: addDays(today, -12),
+          lastDoneBy: 'Cole',
+          tech: 'Cole',
+          notes: 'Empty collection bin/bag, tap down cartridge filter, and check buffing hood suction.',
+          historyStack: []
+        },
+        {
+          id: 'duty-4',
+          title: 'Change Out Ultrasonic Fluid',
+          category: 'Chem & Ultrasonic',
+          intervalDays: 14,
+          nextDue: addDays(today, -1),
+          lastDone: addDays(today, -15),
+          lastDoneBy: 'Andrew',
+          tech: 'Andrew',
+          notes: 'Drain tank, wipe sediment from transducers, refill with fresh cleaning solution & degas.',
+          historyStack: []
+        }
+      ];
+    }
+
+    function getDefaultCategories() {
+      return [
+        'Flute',
+        'Clarinet',
+        'Saxophone',
+        'Oboe / Bassoon',
+        'Brass',
+        'Marching Brass',
+        'Universal / Supplies'
+      ];
+    }
+
+    function getDefaultBrandsByCategory() {
+      return {
+        'Flute': ['Yamaha', 'Gemeinhardt', 'Armstrong', 'Haynes', 'Powell', 'Pearl'],
+        'Clarinet': ['Buffet Crampon', 'Yamaha', 'Selmer', 'Leblanc', 'Backun'],
+        'Saxophone': ['Yamaha', 'Selmer Paris', 'Yanagisawa', 'Keilwerth', 'Cannonball'],
+        'Oboe / Bassoon': ['Fox', 'Loree', 'Yamaha', 'Rigoutat', 'Schreiber'],
+        'Brass': ['Bach', 'Yamaha', 'Conn', 'King', 'Holton', 'Getzen', 'Schilke'],
+        'Marching Brass': ['Yamaha', 'King', 'Jupiter', 'Dynasty', 'Kanstul'],
+        'Universal / Supplies': ['Ferree’s Tools', 'MusicMedic', 'Valentino', 'Hetman']
+      };
+    }
+
+    function getDefaultParts() {
+      return [
+        { id: 'p-101', category: 'Flute', brand: 'Yamaha', itemNum: 'YFL-PS01', desc: 'Headjoint Cork Assembly (Standard)', cost: 4.50, qty: 14, minQty: 4, note: 'Fits YFL-222 / 362 / 462' },
+        { id: 'p-201', category: 'Clarinet', brand: 'Buffet Crampon', itemNum: 'BC-R13-NS', desc: 'Blue Steel Needle Spring Assortment (0.6mm–0.9mm)', cost: 1.40, qty: 35, minQty: 10, note: 'R13 / E11 posts' },
+        { id: 'p-301', category: 'Saxophone', brand: 'Yamaha', itemNum: 'YAS-NS08', desc: 'Neck Receiver Tension Screw (Lacquer)', cost: 3.40, qty: 12, minQty: 4, note: 'YAS-26 / 480 / 62' },
+        { id: 'p-401', category: 'Oboe / Bassoon', brand: 'Fox', itemNum: 'FOX-WK11', desc: 'Bassoon Whisper Key Bridge Cork', cost: 2.60, qty: 7, minQty: 3, note: 'Models 220 / 240 / Renard' },
+        { id: 'p-501', category: 'Brass', brand: 'Bach', itemNum: 'B36-VG', desc: 'Stradivarius Monel Valve Guide (White Nylon)', cost: 2.25, qty: 24, minQty: 6, note: '180S37 / 42B' },
+        { id: 'p-504', category: 'Brass', brand: 'Conn', itemNum: 'CON-88H-B', desc: '88H Trombone Rotor Bumper Neoprene', cost: 1.90, qty: 2, minQty: 4, note: 'F-attachment stop arm' },
+        { id: 'p-601', category: 'Marching Brass', brand: 'Yamaha', itemNum: 'YMP-204M-B', desc: 'Marching Mellophone 3rd Slide Stop Rod Nut', cost: 3.80, qty: 8, minQty: 3, note: 'YMP-204MS' },
+        { id: 'p-701', category: 'Universal / Supplies', brand: 'Ferree’s Tools', itemNum: 'FER-G12', desc: 'Natural Sheet Cork 1/16" (1.6mm) 4x6 Sheet', cost: 3.25, qty: 10, minQty: 3, note: 'Tenon & key cork stock' }
+      ];
+    }
+
+    function getDefaultNotes() {
+      return [
+        {
+          id: 'note-1',
+          author: 'Andrew',
+          forTech: 'Cole',
+          title: 'Ultrasonic Tank & Degas',
+          body: 'Before putting fresh fluid in the ultrasonic tank, wipe out the bottom sediment and run a quick degas cycle.',
+          pinned: true,
+          dismissedFromHome: false,
+          dismissedBy: null,
+          dismissedAt: null,
+          resolved: false,
+          resolvedBy: null,
+          resolvedAt: null,
+          createdAt: 'Today'
+        }
+      ];
+    }
+
+    /* =========================================================
+       STATE & FIRESTORE SYNC ENGINE
+       ========================================================= */
+    let duties = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || getDefaultDuties();
+    let logs = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+    let invCategories = JSON.parse(localStorage.getItem(INV_CATS_KEY) || 'null') || getDefaultCategories();
+    let invBrandsByCat = JSON.parse(localStorage.getItem(INV_BRANDS_KEY) || 'null') || getDefaultBrandsByCategory();
+    let invParts = JSON.parse(localStorage.getItem(INV_PARTS_KEY) || 'null') || getDefaultParts();
+    let invLogs = JSON.parse(localStorage.getItem(INV_LOGS_KEY) || '[]');
+    let shopNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || 'null') || getDefaultNotes();
+
+    let soundEnabled = localStorage.getItem(SOUND_KEY) !== 'false';
+    let isLightTheme = localStorage.getItem(THEME_KEY) === 'light';
+    let activeTech = localStorage.getItem(ACTIVE_TECH_KEY) || 'Andrew';
+    let shopId = (localStorage.getItem(SHOP_ID_KEY) || 'HH-SHOP-01').trim().toUpperCase();
+
+    document.getElementById('shopIdInput').value = shopId;
+
+    let statusFilter = 'all';
+    let categoryFilter = 'ALL';
+    let techFilter = 'ALL';
+    let searchQuery = '';
+    let pendingCompleteId = null;
+
+    let activeInvCategory = invCategories[0] || 'Flute';
+    let invSearchQuery = '';
+    let invLowOnly = false;
+    let invGlobalSearch = false;
+    let collapsedFolders = {};
+
+    let noteFilter = 'active';
+    let lastUndoAction = null;
+    let toastTimer = null;
+
+    let db = null;
+    let unsubscribeShop = null;
+    let applyingRemoteSnapshot = false;
+
+    function hasFirebaseConfig() {
+      return Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.appId);
+    }
+
+    function setSyncPill(stateClass, text) {
+      const pill = document.getElementById('syncStatusPill');
+      pill.className = `sync-pill ${stateClass}`;
+      pill.textContent = text;
+    }
+
+    function getShopDocRef() {
+      const cleanId = encodeURIComponent(shopId || 'HH-SHOP-01');
+      return doc(db, 'artifacts', 'benchcheck', 'shops', cleanId, 'state', 'current');
+    }
+
+    function serializeShopState() {
+      return {
+        duties,
+        logs,
+        invCategories,
+        invBrandsByCat,
+        invParts,
+        invLogs,
+        shopNotes,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function applyShopPayload(payload) {
+      if (!payload) return;
+      if (Array.isArray(payload.duties)) duties = payload.duties;
+      if (Array.isArray(payload.logs)) logs = payload.logs;
+      if (Array.isArray(payload.invCategories) && payload.invCategories.length) {
+        invCategories = payload.invCategories;
+        if (!invCategories.includes(activeInvCategory)) activeInvCategory = invCategories[0];
+      }
+      if (payload.invBrandsByCat) invBrandsByCat = payload.invBrandsByCat;
+      if (Array.isArray(payload.invParts)) invParts = payload.invParts;
+      if (Array.isArray(payload.invLogs)) invLogs = payload.invLogs;
+      if (Array.isArray(payload.shopNotes)) shopNotes = payload.shopNotes;
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(duties));
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+      localStorage.setItem(INV_CATS_KEY, JSON.stringify(invCategories));
+      localStorage.setItem(INV_BRANDS_KEY, JSON.stringify(invBrandsByCat));
+      localStorage.setItem(INV_PARTS_KEY, JSON.stringify(invParts));
+      localStorage.setItem(INV_LOGS_KEY, JSON.stringify(invLogs));
+      localStorage.setItem(NOTES_KEY, JSON.stringify(shopNotes));
+
+      renderDuties();
+      renderInventory();
+      renderNotes();
+    }
+
+    async function saveAllState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(duties));
+      localStorage.setItem(LOG_KEY, JSON.stringify(logs));
+      localStorage.setItem(INV_CATS_KEY, JSON.stringify(invCategories));
+      localStorage.setItem(INV_BRANDS_KEY, JSON.stringify(invBrandsByCat));
+      localStorage.setItem(INV_PARTS_KEY, JSON.stringify(invParts));
+      localStorage.setItem(INV_LOGS_KEY, JSON.stringify(invLogs));
+      localStorage.setItem(NOTES_KEY, JSON.stringify(shopNotes));
+
+      if (db && !applyingRemoteSnapshot) {
+        try {
+          await setDoc(getShopDocRef(), serializeShopState(), { merge: true });
+          setSyncPill('live', `Live Sync · ${shopId}`);
+        } catch (err) {
+          setSyncPill('local', `Sync Error (${shopId})`);
+        }
+      }
+    }
+
+    function connectFirestoreRoom() {
+      if (unsubscribeShop) {
+        unsubscribeShop();
+        unsubscribeShop = null;
+      }
+      if (!hasFirebaseConfig()) {
+        setSyncPill('local', `Local Only · ${shopId}`);
+        return;
+      }
+      try {
+        if (!db) {
+          const app = initializeApp(FIREBASE_CONFIG);
+          db = getFirestore(app);
+        }
+        setSyncPill('live', `Connecting · ${shopId}...`);
+        const ref = getShopDocRef();
+        unsubscribeShop = onSnapshot(ref, (snap) => {
+          applyingRemoteSnapshot = true;
+          if (snap.exists()) {
+            applyShopPayload(snap.data());
+            setSyncPill('live', `Live Sync · ${shopId}`);
+          } else {
+            setDoc(ref, serializeShopState(), { merge: true }).then(() => {
+              setSyncPill('live', `Live Sync · ${shopId}`);
+            });
+          }
+          applyingRemoteSnapshot = false;
+        }, () => {
+          applyingRemoteSnapshot = false;
+          setSyncPill('local', `Offline / Check Rules · ${shopId}`);
+        });
+      } catch (e) {
+        setSyncPill('local', `Config Error · ${shopId}`);
+      }
+    }
+
+    function applyShopIdFromInput() {
+      const nextId = (document.getElementById('shopIdInput').value || 'HH-SHOP-01').trim().toUpperCase();
+      shopId = nextId;
+      document.getElementById('shopIdInput').value = shopId;
+      localStorage.setItem(SHOP_ID_KEY, shopId);
+      connectFirestoreRoom();
+      showToast(`Switched workspace to Shop ID "${shopId}"`, false);
+    }
+
+    document.getElementById('applyShopIdBtn').addEventListener('click', applyShopIdFromInput);
+    document.getElementById('shopIdInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') applyShopIdFromInput();
+    });
+
+    /* =========================================================
+       ACTIVE TECH, THEME & SOUND
+       ========================================================= */
+    function updateActiveTechUI() {
+      document.getElementById('activeAndrewBtn').className =
+        'tech-toggle-opt' + (activeTech === 'Andrew' ? ' active-andrew' : '');
+      document.getElementById('activeColeBtn').className =
+        'tech-toggle-opt' + (activeTech === 'Cole' ? ' active-cole' : '');
+      document.getElementById('noteAuthorLabel').textContent = activeTech;
+    }
+    updateActiveTechUI();
+
+    document.getElementById('activeAndrewBtn').addEventListener('click', () => {
+      activeTech = 'Andrew';
+      localStorage.setItem(ACTIVE_TECH_KEY, activeTech);
+      updateActiveTechUI();
+    });
+
+    document.getElementById('activeColeBtn').addEventListener('click', () => {
+      activeTech = 'Cole';
+      localStorage.setItem(ACTIVE_TECH_KEY, activeTech);
+      updateActiveTechUI();
+    });
+
+    const themeBtn = document.getElementById('themeToggleBtn');
+    function applyTheme() {
+      document.body.classList.toggle('light-theme', isLightTheme);
+      themeBtn.textContent = isLightTheme ? '🌙 Dark' : '☀️ Light';
+    }
+    applyTheme();
+    themeBtn.addEventListener('click', () => {
+      isLightTheme = !isLightTheme;
+      localStorage.setItem(THEME_KEY, isLightTheme ? 'light' : 'dark');
+      applyTheme();
+    });
+
+    function playChime(type = 'done') {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const notes = type === 'take' ? [523.25, 440] : [587.33, 880];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.13, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.3);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.31);
+        });
+      } catch (e) {}
+    }
+
+    const soundBtn = document.getElementById('soundToggleBtn');
+    function updateSoundBtn() {
+      soundBtn.textContent = soundEnabled ? '🔔 Sound' : '🔕 Muted';
+    }
+    updateSoundBtn();
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(SOUND_KEY, soundEnabled);
+      updateSoundBtn();
+      if (soundEnabled) playChime('done');
+    });
+
+    /* =========================================================
+       TOP NAVIGATION
+       ========================================================= */
+    function switchToView(viewId) {
+      document.querySelectorAll('.main-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.view === viewId);
+      });
+      document.querySelectorAll('.view-section').forEach(v => {
+        v.classList.toggle('active', v.id === viewId);
+      });
+    }
+
+    document.querySelectorAll('.main-tab').forEach(tab => {
+      tab.addEventListener('click', () => switchToView(tab.dataset.view));
+    });
+
+    document.getElementById('jumpToNotesTabBtn').addEventListener('click', () => {
+      switchToView('notesView');
+      document.getElementById('noteBodyInput').focus();
+    });
+
+    /* =========================================================
+       TOP-OF-HOME REMINDERS BANNER RENDER & ACTIONS
+       ========================================================= */
+    function renderHomeRemindersBanner() {
+      const banner = document.getElementById('homeRemindersBanner');
+      const cardsEl = document.getElementById('homeRemindersCards');
+      const homeNotes = shopNotes
+        .filter(n => !n.resolved && !n.dismissedFromHome)
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      if (homeNotes.length === 0) {
+        banner.classList.add('hidden');
+        cardsEl.innerHTML = '';
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      document.getElementById('bannerHeading').textContent =
+        `${homeNotes.length} Active Shop Reminder${homeNotes.length === 1 ? '' : 's'}`;
+
+      cardsEl.innerHTML = homeNotes.map(n => `
+        <div class="banner-reminder-card ${n.pinned ? 'pinned' : ''}">
+          <div>
+            <div class="badge-row" style="margin-bottom:4px;">
+              ${n.pinned ? `<span class="status-badge" style="background:var(--accent-brass-dim); color:var(--accent-brass);">📌 Pinned</span>` : ''}
+              <span class="tech-pill tech-${escapeHtml(n.author)}" style="cursor:default;">From ${escapeHtml(n.author)}</span>
+              <span class="category-tag">To: ${n.forTech === 'Either' ? 'Andrew & Cole' : escapeHtml(n.forTech)}</span>
+              <span style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(n.createdAt)}</span>
+            </div>
+            ${n.title ? `<div style="font-weight:800; font-size:0.94rem;">${escapeHtml(n.title)}</div>` : ''}
+            <p class="banner-reminder-text">${escapeHtml(n.body)}</p>
+          </div>
+          <div class="banner-reminder-actions">
+            <button type="button" class="btn-rem-done" onclick="completeReminder('${n.id}')">✓ Completed</button>
+            <button type="button" class="btn-rem-dismiss" onclick="dismissFromHome('${n.id}')">✕ Dismiss</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.completeReminder = function(id) {
+      const note = shopNotes.find(n => n.id === id);
+      if (!note) return;
+
+      lastUndoAction = {
+        type: 'notes_and_logs',
+        shopNotes: JSON.parse(JSON.stringify(shopNotes)),
+        logs: JSON.parse(JSON.stringify(logs))
+      };
+
+      const stamp = new Date().toLocaleString('en-US', {
+        month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+      });
+
+      note.resolved = true;
+      note.resolvedBy = activeTech;
+      note.resolvedAt = stamp;
+      note.dismissedFromHome = true;
+
+      const summary = note.title ? `${note.title}: ${note.body}` : note.body;
+      logs.unshift({
+        id: 'log-' + Date.now(),
+        dutyId: null,
+        title: `Reminder Completed — ${summary.slice(0, 80)}`,
+        category: 'Shop Note',
+        tech: activeTech,
+        timestamp: stamp
+      });
+
+      saveAllState();
+      playChime('done');
+      renderNotes();
+      renderDuties();
+      showToast(`${activeTech} completed reminder`, true);
+    };
+
+    window.dismissFromHome = function(id) {
+      const note = shopNotes.find(n => n.id === id);
+      if (!note) return;
+
+      lastUndoAction = {
+        type: 'notes_and_logs',
+        shopNotes: JSON.parse(JSON.stringify(shopNotes)),
+        logs: JSON.parse(JSON.stringify(logs))
+      };
+
+      const stamp = new Date().toLocaleString('en-US', {
+        month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+      });
+
+      note.dismissedFromHome = true;
+      note.dismissedBy = activeTech;
+      note.dismissedAt = stamp;
+
+      saveAllState();
+      renderNotes();
+      renderDuties();
+      showToast('Dismissed from home page (still kept in Shop Notes)', true);
+    };
+
+    window.restoreToHome = function(id) {
+      const note = shopNotes.find(n => n.id === id);
+      if (!note) return;
+      note.dismissedFromHome = false;
+      note.dismissedBy = null;
+      note.dismissedAt = null;
+      saveAllState();
+      renderNotes();
+      renderDuties();
+      showToast('Restored reminder to home page banner', false);
+    };
+
+    window.deleteNotePermanently = function(id) {
+      const note = shopNotes.find(n => n.id === id);
+      if (!note) return;
+      if (!confirm('Permanently delete this note from the Shop Notes log?')) return;
+
+      lastUndoAction = {
+        type: 'notes_and_logs',
+        shopNotes: JSON.parse(JSON.stringify(shopNotes)),
+        logs: JSON.parse(JSON.stringify(logs))
+      };
+
+      shopNotes = shopNotes.filter(n => n.id !== id);
+      saveAllState();
+      renderNotes();
+      renderDuties();
+      showToast('Note permanently deleted', true);
+    };
+
+    /* =========================================================
+       VIEW 1: SHOP DUTIES
+       ========================================================= */
+    function getDutyStatus(duty) {
+      const diff = diffDaysFromToday(duty.nextDue);
+      if (diff < 0) return { key: 'overdue', label: `${Math.abs(diff)}d Overdue`, sortWeight: diff };
+      if (diff === 0) return { key: 'today', label: 'Due Today', sortWeight: 0 };
+      if (diff <= 3) return { key: 'upcoming', label: `In ${diff} day${diff === 1 ? '' : 's'}`, sortWeight: diff };
+      return { key: 'ok', label: `In ${diff} days`, sortWeight: diff };
+    }
+
+    function renderDuties() {
+      renderHomeRemindersBanner();
+
+      document.getElementById('todayDateLabel').textContent =
+        new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+      let overdue = 0, today = 0, upcoming = 0;
+      duties.forEach(d => {
+        const st = getDutyStatus(d).key;
+        if (st === 'overdue') overdue++;
+        else if (st === 'today') today++;
+        else if (st === 'upcoming') upcoming++;
+      });
+
+      document.getElementById('countOverdue').textContent = overdue;
+      document.getElementById('countToday').textContent = today;
+      document.getElementById('countUpcoming').textContent = upcoming;
+      document.getElementById('countTotal').textContent = duties.length;
+      document.getElementById('navDutyBadge').textContent = overdue + today;
+
+      document.querySelectorAll('#dutiesView .stat-card').forEach(card => {
+        card.classList.toggle('active-filter', card.dataset.filter === statusFilter);
+      });
+
+      const filtered = duties
+        .map(d => ({ ...d, status: getDutyStatus(d) }))
+        .filter(d => {
+          if (statusFilter !== 'all' && d.status.key !== statusFilter) return false;
+          if (categoryFilter !== 'ALL' && d.category !== categoryFilter) return false;
+          if (techFilter !== 'ALL' && (d.tech || 'Either') !== techFilter) return false;
+          if (searchQuery) {
+            const q = searchQuery.toLowerCase();
+            const match = d.title.toLowerCase().includes(q) ||
+                          (d.notes && d.notes.toLowerCase().includes(q)) ||
+                          (d.tech && d.tech.toLowerCase().includes(q)) ||
+                          (d.lastDoneBy && d.lastDoneBy.toLowerCase().includes(q));
+            if (!match) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => a.status.sortWeight - b.status.sortWeight);
+
+      const listEl = document.getElementById('dutyList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No shop duties match the current filter. Tap <strong>+ Add Duty</strong> or clear your filters.</div>`;
+      } else {
+        listEl.innerHTML = filtered.map(d => {
+          const assigned = d.tech || 'Either';
+          const canReverse = Array.isArray(d.historyStack) && d.historyStack.length > 0;
+          const lastDoneStr = d.lastDone
+            ? `${formatDisplayDate(d.lastDone).replace(/, \d{4}/, '')}${d.lastDoneBy ? ' · ' + escapeHtml(d.lastDoneBy) : ''}`
+            : 'Not yet';
+
+          return `
+          <article class="duty-card status-${d.status.key}">
+            <div>
+              <div class="card-header">
+                <div class="badge-row">
+                  <span class="status-badge">${d.status.label}</span>
+                  <button class="tech-pill tech-${escapeHtml(assigned)}" onclick="cycleTech('${d.id}')" title="Tap to switch assigned tech">
+                    👤 ${assigned === 'Either' ? 'Andrew / Cole' : escapeHtml(assigned)}
+                  </button>
+                  <span class="category-tag">${escapeHtml(d.category)}</span>
+                </div>
+                <div style="display:flex; gap:2px;">
+                  <button class="btn-ghost" onclick="openEditModal('${d.id}')" title="Edit">✎</button>
+                  <button class="btn-ghost" onclick="deleteDuty('${d.id}')" title="Delete">✕</button>
+                </div>
+              </div>
+              <h3 class="duty-title">${escapeHtml(d.title)}</h3>
+              ${d.notes ? `<p class="duty-notes">${escapeHtml(d.notes)}</p>` : ''}
+            </div>
+
+            <div>
+              <div class="duty-meta">
+                <div class="meta-item">
+                  <span>Next Due (Every ${d.intervalDays}d)</span>
+                  <strong>${formatDisplayDate(d.nextDue)}</strong>
+                </div>
+                <div class="meta-item">
+                  <span>Last Done</span>
+                  <strong>${lastDoneStr}</strong>
+                </div>
+              </div>
+
+              <div class="card-actions" style="margin-top: 12px;">
+                <button class="btn-complete" onclick="promptCompleteDuty('${d.id}')">✓ Mark Done</button>
+                ${canReverse ? `<button class="btn-reverse" onclick="reverseDuty('${d.id}')" title="Reverse last completion">↺ Reverse</button>` : ''}
+                <button class="btn-secondary" onclick="snoozeDuty('${d.id}')" title="Push back 1 day">+1d</button>
+              </div>
+            </div>
+          </article>
+        `}).join('');
+      }
+
+      renderDutyLogs();
+    }
+
+    function renderDutyLogs() {
+      const logList = document.getElementById('logList');
+      if (logs.length === 0) {
+        logList.innerHTML = `<div style="color:var(--text-muted); font-size:0.86rem;">No completed duties or reminders logged yet.</div>`;
+        return;
+      }
+      logList.innerHTML = logs.slice(0, 30).map((item, index) => `
+        <div class="log-item">
+          <div>
+            <strong>✓ ${escapeHtml(item.title)}</strong>
+            <span class="tech-pill tech-${escapeHtml(item.tech || 'Either')}" style="margin-left:6px; cursor:default;">
+              ${escapeHtml(item.tech || 'Shop')}
+            </span>
+            <span style="color:var(--text-secondary); margin-left:6px;">(${escapeHtml(item.category)})</span>
+          </div>
+          <div class="log-item-right">
+            <span class="log-item-time">${escapeHtml(item.timestamp)}</span>
+            ${item.dutyId ? `<button class="btn-ghost" style="color:var(--status-today); font-size:0.78rem; padding:4px 8px;" onclick="reverseFromLog(${index})">↺ Reverse</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.cycleTech = function(id) {
+      const duty = duties.find(d => d.id === id);
+      if (!duty) return;
+      const order = ['Andrew', 'Cole', 'Either'];
+      duty.tech = order[(order.indexOf(duty.tech || 'Either') + 1) % order.length];
+      saveAllState();
+      renderDuties();
+    };
+
+    const signoffModal = document.getElementById('signoffModalBackdrop');
+    window.promptCompleteDuty = function(id) {
+      const duty = duties.find(d => d.id === id);
+      if (!duty) return;
+      pendingCompleteId = id;
+      document.getElementById('signoffDutyName').textContent = duty.title;
+      document.getElementById('confirmAndrewBtn').classList.toggle('recommended', duty.tech === 'Andrew' || (duty.tech === 'Either' && activeTech === 'Andrew'));
+      document.getElementById('confirmColeBtn').classList.toggle('recommended', duty.tech === 'Cole' || (duty.tech === 'Either' && activeTech === 'Cole'));
+      signoffModal.classList.add('open');
+    };
+
+    function finalizeCompleteDuty(id, completedBy) {
+      const idx = duties.findIndex(d => d.id === id);
+      if (idx === -1) return;
+
+      lastUndoAction = {
+        type: 'duty',
+        duties: JSON.parse(JSON.stringify(duties)),
+        logs: JSON.parse(JSON.stringify(logs))
+      };
+
+      const today = toLocalDateStr();
+      const duty = duties[idx];
+      if (!Array.isArray(duty.historyStack)) duty.historyStack = [];
+      duty.historyStack.push({
+        prevNextDue: duty.nextDue,
+        prevLastDone: duty.lastDone,
+        prevLastDoneBy: duty.lastDoneBy || null
+      });
+      if (duty.historyStack.length > 10) duty.historyStack.shift();
+
+      duty.lastDone = today;
+      duty.lastDoneBy = completedBy;
+      duty.nextDue = addDays(today, duty.intervalDays);
+
+      const stamp = new Date().toLocaleString('en-US', {
+        month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+      });
+      logs.unshift({
+        id: 'log-' + Date.now(),
+        dutyId: duty.id,
+        title: duty.title,
+        category: duty.category,
+        tech: completedBy,
+        timestamp: stamp
+      });
+
+      saveAllState();
+      playChime('done');
+      renderDuties();
+      showToast(`${completedBy} completed "${duty.title}" — next due ${formatDisplayDate(duty.nextDue)}`, true);
+    }
+
+    document.getElementById('confirmAndrewBtn').addEventListener('click', () => {
+      signoffModal.classList.remove('open');
+      if (pendingCompleteId) finalizeCompleteDuty(pendingCompleteId, 'Andrew');
+      pendingCompleteId = null;
+    });
+
+    document.getElementById('confirmColeBtn').addEventListener('click', () => {
+      signoffModal.classList.remove('open');
+      if (pendingCompleteId) finalizeCompleteDuty(pendingCompleteId, 'Cole');
+      pendingCompleteId = null;
+    });
+
+    document.getElementById('cancelSignoffBtn').addEventListener('click', () => {
+      signoffModal.classList.remove('open');
+      pendingCompleteId = null;
+    });
+
+    window.reverseDuty = function(id) {
+      const duty = duties.find(d => d.id === id);
+      if (!duty || !Array.isArray(duty.historyStack) || duty.historyStack.length === 0) return;
+
+      const prev = duty.historyStack.pop();
+      duty.nextDue = prev.prevNextDue;
+      duty.lastDone = prev.prevLastDone;
+      duty.lastDoneBy = prev.prevLastDoneBy;
+
+      const logIdx = logs.findIndex(l => l.dutyId === duty.id);
+      if (logIdx !== -1) logs.splice(logIdx, 1);
+
+      saveAllState();
+      renderDuties();
+      showToast(`Reversed "${duty.title}" back to ${formatDisplayDate(duty.nextDue)}`, false);
+    };
+
+    window.reverseFromLog = function(logIndex) {
+      const entry = logs[logIndex];
+      if (!entry) return;
+      const duty = duties.find(d => d.id === entry.dutyId);
+      if (duty && Array.isArray(duty.historyStack) && duty.historyStack.length > 0) {
+        const prev = duty.historyStack.pop();
+        duty.nextDue = prev.prevNextDue;
+        duty.lastDone = prev.prevLastDone;
+        duty.lastDoneBy = prev.prevLastDoneBy;
+      }
+      logs.splice(logIndex, 1);
+      saveAllState();
+      renderDuties();
+      showToast(`Reversed log entry for "${entry.title}"`, false);
+    };
+
+    window.snoozeDuty = function(id) {
+      const duty = duties.find(d => d.id === id);
+      if (!duty) return;
+      duty.nextDue = addDays(duty.nextDue, 1);
+      saveAllState();
+      renderDuties();
+      showToast(`Pushed "${duty.title}" back by 1 day`, false);
+    };
+
+    window.deleteDuty = function(id) {
+      const duty = duties.find(d => d.id === id);
+      if (!duty) return;
+      if (!confirm(`Remove "${duty.title}" from the shop schedule?`)) return;
+      duties = duties.filter(d => d.id !== id);
+      saveAllState();
+      renderDuties();
+    };
+
+    const dutyModal = document.getElementById('dutyModalBackdrop');
+    const intervalSelect = document.getElementById('dutyIntervalPreset');
+    const customDaysGroup = document.getElementById('customDaysGroup');
+
+    intervalSelect.addEventListener('change', () => {
+      customDaysGroup.style.display = intervalSelect.value === 'custom' ? 'block' : 'none';
+    });
+
+    document.getElementById('openAddModalBtn').addEventListener('click', () => {
+      document.getElementById('modalTitle').textContent = 'Add Shop Duty';
+      document.getElementById('dutyForm').reset();
+      document.getElementById('dutyId').value = '';
+      document.getElementById('dutyTech').value = 'Either';
+      document.getElementById('dutyNextDue').value = toLocalDateStr();
+      intervalSelect.value = '7';
+      customDaysGroup.style.display = 'none';
+      dutyModal.classList.add('open');
+    });
+
+    window.openEditModal = function(id) {
+      const duty = duties.find(d => d.id === id);
+      if (!duty) return;
+      document.getElementById('modalTitle').textContent = 'Edit Shop Duty';
+      document.getElementById('dutyId').value = duty.id;
+      document.getElementById('dutyTitle').value = duty.title;
+      document.getElementById('dutyCategory').value = duty.category;
+      document.getElementById('dutyNextDue').value = duty.nextDue;
+      document.getElementById('dutyTech').value = duty.tech || 'Either';
+      document.getElementById('dutyNotes').value = duty.notes || '';
+
+      const presets = ['1', '3', '7', '14', '30'];
+      if (presets.includes(String(duty.intervalDays))) {
+        intervalSelect.value = String(duty.intervalDays);
+        customDaysGroup.style.display = 'none';
+      } else {
+        intervalSelect.value = 'custom';
+        document.getElementById('dutyCustomDays').value = duty.intervalDays;
+        customDaysGroup.style.display = 'block';
+      }
+      dutyModal.classList.add('open');
+    };
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => dutyModal.classList.remove('open'));
+
+    document.getElementById('dutyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('dutyId').value;
+      const intervalDays = intervalSelect.value === 'custom'
+        ? Math.max(1, parseInt(document.getElementById('dutyCustomDays').value, 10) || 1)
+        : parseInt(intervalSelect.value, 10);
+
+      const payload = {
+        title: document.getElementById('dutyTitle').value.trim(),
+        category: document.getElementById('dutyCategory').value,
+        intervalDays,
+        nextDue: document.getElementById('dutyNextDue').value,
+        tech: document.getElementById('dutyTech').value,
+        notes: document.getElementById('dutyNotes').value.trim()
+      };
+
+      if (id) {
+        const existing = duties.find(d => d.id === id);
+        if (existing) Object.assign(existing, payload);
+      } else {
+        duties.push({
+          id: 'duty-' + Date.now(),
+          lastDone: null,
+          lastDoneBy: null,
+          historyStack: [],
+          ...payload
+        });
+      }
+
+      saveAllState();
+      dutyModal.classList.remove('open');
+      renderDuties();
+    });
+
+    document.querySelectorAll('#dutiesView .stat-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const clicked = card.dataset.filter;
+        statusFilter = (statusFilter === clicked && clicked !== 'all') ? 'all' : clicked;
+        renderDuties();
+      });
+    });
+
+    document.getElementById('techPills').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('pill')) return;
+      document.querySelectorAll('#techPills .pill').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      techFilter = e.target.dataset.tech;
+      renderDuties();
+    });
+
+    document.getElementById('categoryPills').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('pill')) return;
+      document.querySelectorAll('#categoryPills .pill').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      categoryFilter = e.target.dataset.cat;
+      renderDuties();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderDuties();
+    });
+
+    document.getElementById('clearLogBtn').addEventListener('click', () => {
+      if (logs.length === 0) return;
+      if (!confirm('Clear the shop log?')) return;
+      logs = [];
+      saveAllState();
+      renderDuties();
+    });
+
+    /* =========================================================
+       VIEW 2: PARTS INVENTORY
+       ========================================================= */
+    function renderInventory() {
+      const totalSkus = invParts.length;
+      let totalUnits = 0;
+      let lowCount = 0;
+      let totalVal = 0;
+
+      invParts.forEach(p => {
+        const q = Number(p.qty) || 0;
+        const c = Number(p.cost) || 0;
+        const m = Number(p.minQty) ?? 3;
+        totalUnits += q;
+        totalVal += q * c;
+        if (q <= m) lowCount++;
+      });
+
+      document.getElementById('invCountSkus').textContent = totalSkus;
+      document.getElementById('invCountUnits').textContent = totalUnits;
+      document.getElementById('invCountLow').textContent = lowCount;
+      document.getElementById('invTotalValue').textContent = '$' + totalVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('navLowStockBadge').textContent = `${lowCount} Low`;
+
+      const catBar = document.getElementById('invCategoryBar');
+      catBar.innerHTML = invCategories.map(cat => {
+        const catLow = invParts.filter(p => p.category === cat && p.qty <= (p.minQty ?? 3)).length;
+        return `
+          <button type="button" class="inv-cat-tab ${cat === activeInvCategory && !invGlobalSearch ? 'active' : ''}" data-invcat="${escapeHtml(cat)}">
+            ${escapeHtml(cat)} ${catLow > 0 ? `<span style="opacity:0.85;">(${catLow}!)</span>` : ''}
+          </button>
+        `;
+      }).join('') + `<button type="button" class="inv-cat-tab add-cat" id="addCategoryTabBtn">+ Instrument Tab</button>`;
+
+      document.getElementById('invLowOnlyBtn').classList.toggle('active', invLowOnly);
+
+      const container = document.getElementById('brandFoldersContainer');
+      const q = invSearchQuery.trim().toLowerCase();
+
+      if (invGlobalSearch && q) {
+        const matchingParts = invParts.filter(p => {
+          if (invLowOnly && p.qty > (p.minQty ?? 3)) return false;
+          return p.itemNum.toLowerCase().includes(q) ||
+                 p.desc.toLowerCase().includes(q) ||
+                 p.brand.toLowerCase().includes(q) ||
+                 p.category.toLowerCase().includes(q) ||
+                 (p.note && p.note.toLowerCase().includes(q));
+        });
+
+        if (matchingParts.length === 0) {
+          container.innerHTML = `<div class="empty-state">No parts matched "<strong>${escapeHtml(invSearchQuery)}</strong>" across any instrument category.</div>`;
+        } else {
+          container.innerHTML = `
+            <div class="brand-folder">
+              <div class="brand-folder-header" style="cursor:default;">
+                <div class="brand-title-wrap">
+                  <h3 class="brand-name">Global Search Results (${matchingParts.length})</h3>
+                </div>
+              </div>
+              <div class="brand-folder-body">${buildPartsTableHtml(matchingParts, true)}</div>
+            </div>
+          `;
+        }
+        renderInvLogs();
+        return;
+      }
+
+      const brandList = Array.from(new Set([
+        ...(invBrandsByCat[activeInvCategory] || []),
+        ...invParts.filter(p => p.category === activeInvCategory).map(p => p.brand)
+      ]));
+
+      if (brandList.length === 0) {
+        container.innerHTML = `<div class="empty-state">No brand folders in <strong>${escapeHtml(activeInvCategory)}</strong> yet. Tap <strong>+ Add Brand Folder</strong> or <strong>+ Add Part</strong> to start.</div>`;
+        renderInvLogs();
+        return;
+      }
+
+      let renderedFolders = 0;
+      const foldersHtml = brandList.map(brand => {
+        let parts = invParts.filter(p => p.category === activeInvCategory && p.brand === brand);
+        if (invLowOnly) parts = parts.filter(p => p.qty <= (p.minQty ?? 3));
+        if (q) {
+          parts = parts.filter(p =>
+            p.itemNum.toLowerCase().includes(q) ||
+            p.desc.toLowerCase().includes(q) ||
+            brand.toLowerCase().includes(q) ||
+            (p.note && p.note.toLowerCase().includes(q))
+          );
+        }
+
+        if ((q || invLowOnly) && parts.length === 0) return '';
+        renderedFolders++;
+
+        const folderKey = `${activeInvCategory}::${brand}`;
+        const isCollapsed = !!collapsedFolders[folderKey];
+        const folderLowCount = parts.filter(p => p.qty <= (p.minQty ?? 3)).length;
+        const folderTotalUnits = parts.reduce((acc, p) => acc + (Number(p.qty) || 0), 0);
+
+        return `
+          <div class="brand-folder ${isCollapsed ? 'collapsed' : ''}">
+            <div class="brand-folder-header" onclick="toggleBrandFolder('${escapeHtml(folderKey)}')">
+              <div class="brand-title-wrap">
+                <span class="folder-chevron">▼</span>
+                <h3 class="brand-name">📁 ${escapeHtml(brand)}</h3>
+                <span class="folder-pill">${parts.length} SKU${parts.length === 1 ? '' : 's'} · ${folderTotalUnits} pcs</span>
+                ${folderLowCount > 0 ? `<span class="folder-pill low">⚠ ${folderLowCount} Low</span>` : ''}
+              </div>
+              <div class="brand-folder-actions" onclick="event.stopPropagation()">
+                <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="openAddPartModal('${escapeHtml(activeInvCategory)}', '${escapeHtml(brand)}')">+ Part</button>
+                <button type="button" class="btn-ghost" title="Delete brand folder" onclick="deleteBrandFolder('${escapeHtml(activeInvCategory)}', '${escapeHtml(brand)}')">✕</button>
+              </div>
+            </div>
+            <div class="brand-folder-body">
+              ${parts.length === 0
+                ? `<div style="padding:18px; color:var(--text-muted); font-size:0.86rem;">No parts in this folder yet. Tap <strong>+ Part</strong> to add small parts for ${escapeHtml(brand)}.</div>`
+                : buildPartsTableHtml(parts, false)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = renderedFolders > 0
+        ? foldersHtml
+        : `<div class="empty-state">No parts match your filter in <strong>${escapeHtml(activeInvCategory)}</strong>.</div>`;
+
+      renderInvLogs();
+    }
+
+    function buildPartsTableHtml(parts, showCatAndBrand) {
+      return `
+        <div class="parts-table-wrap">
+          <table class="parts-table">
+            <thead>
+              <tr>
+                <th>Item #</th>
+                <th>Description</th>
+                <th>Cost</th>
+                <th>In Stock</th>
+                <th>Adjust Stock</th>
+                <th style="text-align:right;">Edit</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${parts.map(p => {
+                const qty = Number(p.qty) || 0;
+                const min = Number(p.minQty) ?? 3;
+                const stockClass = qty === 0 ? 'stock-out' : (qty <= min ? 'stock-low' : 'stock-ok');
+                const stockLabel = qty === 0 ? '0 (OUT)' : (qty <= min ? `${qty} (LOW)` : `${qty}`);
+
+                return `
+                  <tr>
+                    <td class="part-sku">${escapeHtml(p.itemNum)}</td>
+                    <td>
+                      <span class="part-desc">${escapeHtml(p.desc)}</span>
+                      ${showCatAndBrand ? `<span class="part-subnote">${escapeHtml(p.category)} › <strong>${escapeHtml(p.brand)}</strong>${p.note ? ' · ' + escapeHtml(p.note) : ''}</span>` : (p.note ? `<span class="part-subnote">${escapeHtml(p.note)}</span>` : '')}
+                    </td>
+                    <td class="part-cost">$${(Number(p.cost) || 0).toFixed(2)}</td>
+                    <td><span class="stock-badge ${stockClass}">${stockLabel}</span></td>
+                    <td>
+                      <div class="qty-controls">
+                        <button type="button" class="btn-take" ${qty <= 0 ? 'disabled' : ''} onclick="adjustPartQty('${p.id}', -1)">− Take</button>
+                        <button type="button" class="btn-add-stock" onclick="adjustPartQty('${p.id}', 1)">+ Add</button>
+                      </div>
+                    </td>
+                    <td style="text-align:right; white-space:nowrap;">
+                      <button type="button" class="btn-ghost" onclick="openEditPartModal('${p.id}')" title="Edit part">✎</button>
+                      <button type="button" class="btn-ghost" onclick="deletePart('${p.id}')" title="Delete part">✕</button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderInvLogs() {
+      const list = document.getElementById('invLogList');
+      if (invLogs.length === 0) {
+        list.innerHTML = `<div style="color:var(--text-muted); font-size:0.86rem;">No parts taken or restocked yet.</div>`;
+        return;
+      }
+      list.innerHTML = invLogs.slice(0, 25).map((entry, idx) => {
+        const isTake = entry.delta < 0;
+        const badgeStyle = isTake
+          ? 'background:var(--status-overdue-bg); color:var(--status-overdue);'
+          : 'background:var(--status-ok-bg); color:var(--status-ok);';
+        return `
+          <div class="log-item">
+            <div>
+              <span class="status-badge" style="${badgeStyle} margin-right:6px;">${isTake ? 'TOOK ' + Math.abs(entry.delta) : 'ADDED +' + entry.delta}</span>
+              <strong>${escapeHtml(entry.itemNum)}</strong> — ${escapeHtml(entry.desc)}
+              <span class="tech-pill tech-${escapeHtml(entry.tech || 'Andrew')}" style="margin-left:6px; cursor:default;">${escapeHtml(entry.tech || 'Andrew')}</span>
+              <span style="color:var(--text-secondary); margin-left:6px;">(${escapeHtml(entry.brand)} · Now: ${entry.newQty})</span>
+            </div>
+            <div class="log-item-right">
+              <span class="log-item-time">${escapeHtml(entry.timestamp)}</span>
+              <button type="button" class="btn-ghost" style="color:var(--status-today); font-size:0.78rem; padding:4px 8px;" onclick="reverseInvLog(${idx})">↺ Reverse</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.toggleBrandFolder = function(key) {
+      collapsedFolders[key] = !collapsedFolders[key];
+      renderInventory();
+    };
+
+    window.adjustPartQty = function(partId, delta) {
+      const part = invParts.find(p => p.id === partId);
+      if (!part) return;
+      if (delta < 0 && part.qty <= 0) return;
+
+      lastUndoAction = {
+        type: 'inventory',
+        invParts: JSON.parse(JSON.stringify(invParts)),
+        invLogs: JSON.parse(JSON.stringify(invLogs))
+      };
+
+      part.qty = Math.max(0, (Number(part.qty) || 0) + delta);
+
+      const stamp = new Date().toLocaleString('en-US', {
+        month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+      });
+      invLogs.unshift({
+        id: 'ilog-' + Date.now(),
+        partId: part.id,
+        itemNum: part.itemNum,
+        desc: part.desc,
+        brand: part.brand,
+        delta,
+        newQty: part.qty,
+        tech: activeTech,
+        timestamp: stamp
+      });
+
+      saveAllState();
+      playChime(delta < 0 ? 'take' : 'done');
+      renderInventory();
+      showToast(`${activeTech}: ${delta < 0 ? 'Took 1' : 'Added 1'} × ${part.itemNum} (${part.qty} left)`, true);
+    };
+
+    window.reverseInvLog = function(logIdx) {
+      const entry = invLogs[logIdx];
+      if (!entry) return;
+      const part = invParts.find(p => p.id === entry.partId);
+      if (part) part.qty = Math.max(0, (Number(part.qty) || 0) - entry.delta);
+      invLogs.splice(logIdx, 1);
+      saveAllState();
+      renderInventory();
+      showToast(`Reversed inventory change for ${entry.itemNum}`, false);
+    };
+
+    window.deletePart = function(partId) {
+      const part = invParts.find(p => p.id === partId);
+      if (!part) return;
+      if (!confirm(`Delete ${part.itemNum} (${part.desc}) from ${part.brand}?`)) return;
+      invParts = invParts.filter(p => p.id !== partId);
+      saveAllState();
+      renderInventory();
+    };
+
+    window.deleteBrandFolder = function(cat, brand) {
+      const count = invParts.filter(p => p.category === cat && p.brand === brand).length;
+      const msg = count > 0
+        ? `Delete the "${brand}" folder AND all ${count} part(s) inside it?`
+        : `Remove empty brand folder "${brand}" from ${cat}?`;
+      if (!confirm(msg)) return;
+      if (invBrandsByCat[cat]) invBrandsByCat[cat] = invBrandsByCat[cat].filter(b => b !== brand);
+      invParts = invParts.filter(p => !(p.category === cat && p.brand === brand));
+      saveAllState();
+      renderInventory();
+    };
+
+    document.getElementById('invCategoryBar').addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('.inv-cat-tab');
+      if (!tabBtn) return;
+      if (tabBtn.id === 'addCategoryTabBtn') {
+        openFolderModal('category');
+        return;
+      }
+      invGlobalSearch = false;
+      document.getElementById('invGlobalSearchChk').checked = false;
+      activeInvCategory = tabBtn.dataset.invcat;
+      renderInventory();
+    });
+
+    document.getElementById('invSearchInput').addEventListener('input', (e) => {
+      invSearchQuery = e.target.value;
+      renderInventory();
+    });
+
+    document.getElementById('invLowOnlyBtn').addEventListener('click', () => {
+      invLowOnly = !invLowOnly;
+      renderInventory();
+    });
+
+    document.getElementById('invGlobalSearchChk').addEventListener('change', (e) => {
+      invGlobalSearch = e.target.checked;
+      renderInventory();
+    });
+
+    document.getElementById('invStatLow').addEventListener('click', () => {
+      invLowOnly = !invLowOnly;
+      renderInventory();
+    });
+
+    document.getElementById('clearInvLogBtn').addEventListener('click', () => {
+      if (invLogs.length === 0) return;
+      if (!confirm('Clear the parts activity log?')) return;
+      invLogs = [];
+      saveAllState();
+      renderInventory();
+    });
+
+    const partModal = document.getElementById('partModalBackdrop');
+    const partCatSelect = document.getElementById('partCategorySelect');
+    const partBrandInput = document.getElementById('partBrandInput');
+
+    function populatePartModalDropdowns(selectedCat, selectedBrand = '') {
+      partCatSelect.innerHTML = invCategories.map(c =>
+        `<option value="${escapeHtml(c)}" ${c === selectedCat ? 'selected' : ''}>${escapeHtml(c)}</option>`
+      ).join('');
+      updateBrandDatalist(selectedCat);
+      if (selectedBrand) partBrandInput.value = selectedBrand;
+    }
+
+    function updateBrandDatalist(cat) {
+      const brands = invBrandsByCat[cat] || [];
+      document.getElementById('brandDatalist').innerHTML = brands.map(b =>
+        `<option value="${escapeHtml(b)}"></option>`
+      ).join('');
+    }
+
+    partCatSelect.addEventListener('change', () => updateBrandDatalist(partCatSelect.value));
+
+    window.openAddPartModal = function(cat = activeInvCategory, brand = '') {
+      document.getElementById('partModalTitle').textContent = 'Add Small Part';
+      document.getElementById('partForm').reset();
+      document.getElementById('partId').value = '';
+      document.getElementById('partQty').value = 10;
+      document.getElementById('partMinQty').value = 3;
+      populatePartModalDropdowns(cat, brand);
+      partModal.classList.add('open');
+    };
+
+    document.getElementById('openAddPartBtn').addEventListener('click', () => openAddPartModal(activeInvCategory, ''));
+
+    window.openEditPartModal = function(partId) {
+      const p = invParts.find(item => item.id === partId);
+      if (!p) return;
+      document.getElementById('partModalTitle').textContent = 'Edit Small Part';
+      document.getElementById('partId').value = p.id;
+      populatePartModalDropdowns(p.category, p.brand);
+      document.getElementById('partItemNum').value = p.itemNum;
+      document.getElementById('partCost').value = p.cost;
+      document.getElementById('partDesc').value = p.desc;
+      document.getElementById('partQty').value = p.qty;
+      document.getElementById('partMinQty').value = p.minQty ?? 3;
+      document.getElementById('partBinNote').value = p.note || '';
+      partModal.classList.add('open');
+    };
+
+    document.getElementById('closePartModalBtn').addEventListener('click', () => partModal.classList.remove('open'));
+
+    document.getElementById('partForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('partId').value;
+      const category = partCatSelect.value;
+      const brand = partBrandInput.value.trim();
+
+      if (!invBrandsByCat[category]) invBrandsByCat[category] = [];
+      if (brand && !invBrandsByCat[category].includes(brand)) invBrandsByCat[category].push(brand);
+
+      const payload = {
+        category,
+        brand,
+        itemNum: document.getElementById('partItemNum').value.trim(),
+        cost: parseFloat(document.getElementById('partCost').value) || 0,
+        desc: document.getElementById('partDesc').value.trim(),
+        qty: Math.max(0, parseInt(document.getElementById('partQty').value, 10) || 0),
+        minQty: Math.max(0, parseInt(document.getElementById('partMinQty').value, 10) || 0),
+        note: document.getElementById('partBinNote').value.trim()
+      };
+
+      if (id) {
+        const existing = invParts.find(p => p.id === id);
+        if (existing) Object.assign(existing, payload);
+      } else {
+        invParts.push({ id: 'part-' + Date.now(), ...payload });
+      }
+
+      activeInvCategory = category;
+      saveAllState();
+      partModal.classList.remove('open');
+      renderInventory();
+    });
+
+    const folderModal = document.getElementById('folderModalBackdrop');
+    function openFolderModal(mode = 'brand') {
+      document.getElementById('folderMode').value = mode;
+      document.getElementById('folderForm').reset();
+      if (mode === 'category') {
+        document.getElementById('folderModalTitle').textContent = 'Add Instrument Category Tab';
+        document.getElementById('folderCatSelectGroup').style.display = 'none';
+        document.getElementById('folderNameLabel').textContent = 'Category Name';
+        document.getElementById('folderNameInput').placeholder = 'e.g., Percussion, Strings, Cases...';
+      } else {
+        document.getElementById('folderModalTitle').textContent = 'Add Brand Folder';
+        document.getElementById('folderCatSelectGroup').style.display = 'block';
+        document.getElementById('folderTargetCat').innerHTML = invCategories.map(c =>
+          `<option value="${escapeHtml(c)}" ${c === activeInvCategory ? 'selected' : ''}>${escapeHtml(c)}</option>`
+        ).join('');
+        document.getElementById('folderNameLabel').textContent = 'Brand Name';
+        document.getElementById('folderNameInput').placeholder = 'e.g., Miraphone, Besson, Antigua...';
+      }
+      folderModal.classList.add('open');
+    }
+
+    document.getElementById('openAddBrandBtn').addEventListener('click', () => openFolderModal('brand'));
+    document.getElementById('closeFolderModalBtn').addEventListener('click', () => folderModal.classList.remove('open'));
+
+    document.getElementById('folderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const mode = document.getElementById('folderMode').value;
+      const name = document.getElementById('folderNameInput').value.trim();
+      if (!name) return;
+
+      if (mode === 'category') {
+        if (!invCategories.includes(name)) {
+          invCategories.push(name);
+          invBrandsByCat[name] = invBrandsByCat[name] || ['Yamaha'];
+        }
+        activeInvCategory = name;
+      } else {
+        const targetCat = document.getElementById('folderTargetCat').value;
+        if (!invBrandsByCat[targetCat]) invBrandsByCat[targetCat] = [];
+        if (!invBrandsByCat[targetCat].includes(name)) invBrandsByCat[targetCat].push(name);
+        activeInvCategory = targetCat;
+      }
+
+      saveAllState();
+      folderModal.classList.remove('open');
+      renderInventory();
+    });
+
+    /* =========================================================
+       VIEW 3: SHOP NOTES / BENCH REMINDERS
+       ========================================================= */
+    function renderNotes() {
+      const openCount = shopNotes.filter(n => !n.resolved).length;
+      document.getElementById('navNotesBadge').textContent = openCount;
+      renderHomeRemindersBanner();
+
+      const filtered = shopNotes
+        .filter(n => {
+          if (noteFilter === 'active') return !n.resolved;
+          if (noteFilter === 'resolved') return !!n.resolved;
+          if (noteFilter === 'for-Andrew') return !n.resolved && (n.forTech === 'Andrew' || n.forTech === 'Either');
+          if (noteFilter === 'for-Cole') return !n.resolved && (n.forTech === 'Cole' || n.forTech === 'Either');
+          return true;
+        })
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      const grid = document.getElementById('notesGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">No notes in this view. Use the box above to leave a note for Andrew or Cole.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(n => `
+        <article class="note-card ${n.pinned && !n.dismissedFromHome && !n.resolved ? 'pinned' : ''} ${n.resolved ? 'resolved' : ''}">
+          <div>
+            <div class="badge-row">
+              ${n.pinned ? `<span class="status-badge" style="background:var(--accent-brass-dim); color:var(--accent-brass);">📌 Pinned</span>` : ''}
+              ${n.resolved
+                ? `<span class="status-badge" style="background:var(--status-ok-bg); color:var(--status-ok);">✓ Done by ${escapeHtml(n.resolvedBy || 'Shop')}</span>`
+                : (n.dismissedFromHome
+                    ? `<span class="status-badge" style="background:var(--bg-meta); color:var(--text-secondary); border:1px solid var(--border);">Dismissed from Home</span>`
+                    : `<span class="status-badge" style="background:var(--status-today-bg); color:var(--status-today);">Showing on Home</span>`)}
+              <span class="tech-pill tech-${escapeHtml(n.author)}" style="cursor:default;">From ${escapeHtml(n.author)}</span>
+              <span class="category-tag">To: ${n.forTech === 'Either' ? 'Andrew & Cole' : escapeHtml(n.forTech)}</span>
+            </div>
+            ${n.title ? `<h3 class="duty-title" style="margin-bottom:6px;">${escapeHtml(n.title)}</h3>` : ''}
+            <p class="note-body">${escapeHtml(n.body)}</p>
+          </div>
+
+          <div class="note-footer">
+            <span>
+              Posted ${escapeHtml(n.createdAt)}
+              ${n.dismissedFromHome && !n.resolved && n.dismissedAt ? ` · Dismissed ${escapeHtml(n.dismissedAt)}${n.dismissedBy ? ' by ' + escapeHtml(n.dismissedBy) : ''}` : ''}
+              ${n.resolvedAt ? ` · Done ${escapeHtml(n.resolvedAt)}` : ''}
+            </span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${!n.resolved ? `<button type="button" class="btn-rem-done" onclick="completeReminder('${n.id}')">✓ Completed</button>` : `<button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.78rem;" onclick="reopenReminder('${n.id}')">↺ Reopen</button>`}
+              ${!n.resolved && n.dismissedFromHome ? `<button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.78rem;" onclick="restoreToHome('${n.id}')">📌 Show on Home</button>` : ''}
+              <button type="button" class="btn-danger" style="padding:5px 9px; font-size:0.78rem;" onclick="deleteNotePermanently('${n.id}')">🗑 Delete</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.reopenReminder = function(id) {
+      const note = shopNotes.find(n => n.id === id);
+      if (!note) return;
+      note.resolved = false;
+      note.resolvedBy = null;
+      note.resolvedAt = null;
+      note.dismissedFromHome = false;
+      note.dismissedBy = null;
+      note.dismissedAt = null;
+      saveAllState();
+      renderNotes();
+      renderDuties();
+    };
+
+    document.getElementById('noteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const body = document.getElementById('noteBodyInput').value.trim();
+      if (!body) return;
+
+      const stamp = new Date().toLocaleString('en-US', {
+        month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+      });
+
+      shopNotes.unshift({
+        id: 'note-' + Date.now(),
+        author: activeTech,
+        forTech: document.getElementById('noteToSelect').value,
+        title: document.getElementById('noteTitleInput').value.trim(),
+        body,
+        pinned: document.getElementById('notePinCheck').checked,
+        dismissedFromHome: false,
+        dismissedBy: null,
+        dismissedAt: null,
+        resolved: false,
+        resolvedBy: null,
+        resolvedAt: null,
+        createdAt: stamp
+      });
+
+      document.getElementById('noteTitleInput').value = '';
+      document.getElementById('noteBodyInput').value = '';
+      document.getElementById('notePinCheck').checked = false;
+
+      saveAllState();
+      playChime('done');
+      renderNotes();
+      renderDuties();
+      switchToView('dutiesView');
+      showToast('Reminder posted to top of home page!', false);
+    });
+
+    document.getElementById('noteFilterPills').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('pill')) return;
+      document.querySelectorAll('#noteFilterPills .pill').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      noteFilter = e.target.dataset.notefilter;
+      renderNotes();
+    });
+
+    /* =========================================================
+       TOAST, UNDO & BACKUP
+       ========================================================= */
+    function showToast(msg, allowUndo) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('undoBtn').style.display = allowUndo ? 'inline-flex' : 'none';
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 4800);
+    }
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (!lastUndoAction) return;
+      if (lastUndoAction.type === 'duty') {
+        duties = lastUndoAction.duties;
+        logs = lastUndoAction.logs;
+        renderDuties();
+      } else if (lastUndoAction.type === 'inventory') {
+        invParts = lastUndoAction.invParts;
+        invLogs = lastUndoAction.invLogs;
+        renderInventory();
+      } else if (lastUndoAction.type === 'notes_and_logs') {
+        shopNotes = lastUndoAction.shopNotes;
+        logs = lastUndoAction.logs;
+        renderNotes();
+        renderDuties();
+      }
+      lastUndoAction = null;
+      saveAllState();
+      document.getElementById('toast').classList.remove('show');
+    });
+
+    const backupModal = document.getElementById('backupModalBackdrop');
+    document.getElementById('backupBtn').addEventListener('click', () => {
+      document.getElementById('backupShopIdLabel').textContent = shopId;
+      document.getElementById('backupJsonBox').value = JSON.stringify(serializeShopState(), null, 2);
+      backupModal.classList.add('open');
+    });
+    document.getElementById('closeBackupBtn').addEventListener('click', () => backupModal.classList.remove('open'));
+    document.getElementById('copyJsonBtn').addEventListener('click', () => {
+      const box = document.getElementById('backupJsonBox');
+      box.select();
+      navigator.clipboard?.writeText(box.value);
+      showToast('Full shop JSON copied to clipboard!', false);
+    });
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('backupJsonBox').value);
+        applyShopPayload(parsed);
+        saveAllState();
+        backupModal.classList.remove('open');
+        showToast('Shop data imported!', false);
+      } catch (err) {
+        alert('Could not parse JSON: ' + err.message);
+      }
+    });
+    document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
+      if (!confirm('Reset all shop data back to defaults?')) return;
+      duties = getDefaultDuties();
+      logs = [];
+      invCategories = getDefaultCategories();
+      invBrandsByCat = getDefaultBrandsByCategory();
+      invParts = getDefaultParts();
+      invLogs = [];
+      shopNotes = getDefaultNotes();
+      activeInvCategory = invCategories[0];
+      saveAllState();
+      renderDuties();
+      renderInventory();
+      renderNotes();
+      backupModal.classList.remove('open');
+    });
+
+    // Initial Render & Live Sync Connection
+    renderDuties();
+    renderInventory();
+    renderNotes();
+    connectFirestoreRoom();
+  </script>
+</body>
+</html>
