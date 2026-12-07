@@ -765,26 +765,23 @@
     }
 
     /* =========================================
-       INVENTORY TAB STYLES & DRAGGABLE TABS
+       INVENTORY TAB STYLES & TAB MANAGER
        ========================================= */
-    .inv-category-header-row {
+    .inv-category-wrapper {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
-      font-size: 0.75rem;
-      color: var(--text-muted);
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .inv-category-bar {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 4px 2px 10px;
-      margin-bottom: 12px;
+      padding: 4px 2px 8px;
       scrollbar-width: thin;
       align-items: center;
-      position: relative;
+      flex: 1;
     }
 
     .inv-cat-tab {
@@ -797,10 +794,6 @@
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: pan-x;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .inv-cat-tab.active {
@@ -809,22 +802,80 @@
       border-color: var(--accent-brass);
     }
 
-    .inv-cat-tab.dragging-tab {
-      opacity: 0.95;
-      transform: scale(1.07) translateY(-2px);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-      border-color: var(--accent-brass);
-      z-index: 25;
-      cursor: grabbing;
-    }
-
-    .inv-cat-tab.drag-over-tab {
-      border-left: 4px solid var(--accent-brass);
-    }
-
     .inv-cat-tab.add-cat {
       border-style: dashed;
       color: var(--accent-brass);
+    }
+
+    .btn-edit-tabs {
+      flex-shrink: 0;
+      background: var(--bg-card);
+      color: var(--accent-brass);
+      border: 1px solid var(--accent-brass);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tab-manager-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .tab-manager-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tab-manager-row.row-dragging {
+      border-color: var(--accent-brass);
+      background: var(--accent-brass-dim);
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+
+    .tab-manager-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .drag-grip {
+      color: var(--accent-brass);
+      font-weight: 900;
+      font-size: 1.05rem;
+      cursor: grab;
+      padding: 2px 4px;
+    }
+
+    .tab-manager-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tab-manager-actions {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      flex-shrink: 0;
     }
 
     .inv-controls-bar {
@@ -1046,6 +1097,75 @@
       padding: 7px 11px;
       font-size: 0.82rem;
       font-weight: 700;
+    }
+
+    /* =========================================
+       SERVICE PRICELIST TAB STYLES
+       ========================================= */
+    .pricelist-section {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .pricelist-section-title {
+      padding: 13px 16px;
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      color: var(--accent-brass);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .price-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .price-table th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      background: #1e3a5f;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .price-table th:not(:first-child) {
+      text-align: right;
+    }
+
+    .price-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-table td:not(:first-child) {
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .price-table td:first-child {
+      font-weight: 700;
+    }
+
+    .price-table tr:nth-child(even) td {
+      background: rgba(128, 128, 128, 0.04);
+    }
+
+    .price-table tr:last-child td {
+      border-bottom: none;
     }
 
     /* =========================================
@@ -1415,6 +1535,9 @@
       <button type="button" class="main-tab" data-view="inventoryView">
         📦 Parts Inventory <span class="tab-badge" id="navLowStockBadge">0 Low</span>
       </button>
+      <button type="button" class="main-tab" data-view="pricelistView">
+        💲 Service Pricelist
+      </button>
       <button type="button" class="main-tab" data-view="notesView">
         💬 Shop Notes <span class="tab-badge" id="navNotesBadge">0</span>
       </button>
@@ -1523,10 +1646,10 @@
         </div>
       </div>
 
-      <div class="inv-category-header-row">
-        <span>Instrument Tabs (Hold &amp; drag left/right to reorder)</span>
+      <div class="inv-category-wrapper">
+        <div class="inv-category-bar" id="invCategoryBar"></div>
+        <button type="button" class="btn-edit-tabs" id="openTabManagerBtn">✎ Edit Tabs</button>
       </div>
-      <div class="inv-category-bar" id="invCategoryBar"></div>
 
       <div class="inv-controls-bar">
         <div class="inv-controls-left">
@@ -1556,7 +1679,29 @@
     </section>
 
     <!-- =========================================================
-         VIEW 3: SHOP NOTES / BENCH REMINDERS
+         VIEW 3: SERVICE PRICELIST
+         ========================================================= -->
+    <section id="pricelistView" class="view-section">
+      <div class="inv-controls-bar">
+        <div class="inv-controls-left">
+          <div class="search-box" style="max-width: 360px;">
+            <input type="search" id="priceSearchInput" placeholder="Search instrument or repair service..." />
+          </div>
+          <div class="filter-pills" id="priceSectionPills">
+            <button type="button" class="pill active" data-pricesec="ALL">All Prices</button>
+            <button type="button" class="pill" data-pricesec="woodwind">Woodwind</button>
+            <button type="button" class="pill" data-pricesec="brass">Brass</button>
+            <button type="button" class="pill" data-pricesec="standard">Standard Work</button>
+          </div>
+        </div>
+        <button type="button" class="btn-secondary" id="resetPricesBtn">Reset Default Prices</button>
+      </div>
+
+      <div id="pricelistContainer"></div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: SHOP NOTES / BENCH REMINDERS
          ========================================================= -->
     <section id="notesView" class="view-section">
       <div class="composer-card">
@@ -1609,6 +1754,44 @@
     </section>
   </main>
 
+  <!-- Edit / Reorder / Delete Instrument Tabs Modal -->
+  <div class="modal-backdrop" id="tabManagerModalBackdrop">
+    <div class="modal" style="max-width: 470px;">
+      <h2 style="margin-bottom: 4px;">Edit Instrument Tabs</h2>
+      <p style="font-size:0.82rem; color:var(--text-secondary); margin:0 0 10px;">
+        Drag rows by <strong>⋮⋮</strong> (or tap <strong>↑ / ↓</strong>) to reorder tabs, rename a tab, or delete an entire tab.
+      </p>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" id="newTabInlineInput" placeholder="New instrument tab name..." style="flex:1; background:var(--bg-primary); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 10px; color:var(--text-primary);" />
+        <button type="button" class="btn-primary" id="addTabInlineBtn">+ Add</button>
+      </div>
+      <div class="tab-manager-list" id="tabManagerList"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="closeTabManagerBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Price Row Modal -->
+  <div class="modal-backdrop" id="priceEditModalBackdrop">
+    <div class="modal" style="max-width: 420px;">
+      <h2 id="priceEditTitle">Edit Service Price</h2>
+      <form id="priceEditForm">
+        <input type="hidden" id="priceSecType" />
+        <input type="hidden" id="priceRowIdx" />
+        <div class="form-group">
+          <label for="priceItemNameInput">Item / Service</label>
+          <input type="text" id="priceItemNameInput" required />
+        </div>
+        <div id="priceFieldsDynamic"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="closePriceEditBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Price</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Tech Sign-Off Modal for Duties -->
   <div class="modal-backdrop" id="signoffModalBackdrop">
     <div class="modal" style="max-width: 430px; text-align: center;">
@@ -1625,11 +1808,11 @@
         </button>
         <button type="button" class="signoff-btn karla" data-signoff="Karla">
           <span>Karla</span>
-          <span class="signoff-sub">Technician</span>
+          <span class="signoff-sub">Store Manager</span>
         </button>
         <button type="button" class="signoff-btn gabriel" data-signoff="Gabriel">
           <span>Gabriel</span>
-          <span class="signoff-sub">Technician</span>
+          <span class="signoff-sub">Ed Rep</span>
         </button>
       </div>
       <button type="button" class="btn-secondary" id="cancelSignoffBtn" style="width: 100%; justify-content: center;">Cancel</button>
@@ -1654,8 +1837,8 @@
               <option value="Either">Either / Shared Team</option>
               <option value="Andrew">Andrew</option>
               <option value="Cole">Cole</option>
-              <option value="Karla">Karla</option>
-              <option value="Gabriel">Gabriel</option>
+              <option value="Karla">Karla (Store Manager)</option>
+              <option value="Gabriel">Gabriel (Ed Rep)</option>
             </select>
           </div>
           <div class="form-group">
@@ -1790,7 +1973,7 @@
     <div class="modal">
       <h2>Shop Data & Backup</h2>
       <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:0;">
-        Includes all Duties, Parts Inventory, and Shop Notes for Shop ID <strong id="backupShopIdLabel">HH-SHOP-01</strong>.
+        Includes Duties, Parts Inventory, Service Pricelist, and Shop Notes for Shop ID <strong id="backupShopIdLabel">HH-SHOP-01</strong>.
       </p>
       <div class="form-group">
         <textarea id="backupJsonBox" rows="8" style="font-family: monospace; font-size: 0.76rem;"></textarea>
@@ -1844,6 +2027,7 @@
     const INV_PARTS_KEY = 'benchcheck_inv_parts_v6';
     const INV_LOGS_KEY = 'benchcheck_inv_logs_v6';
     const NOTES_KEY = 'benchcheck_notes_v6';
+    const PRICE_KEY = 'benchcheck_pricelist_v1';
     const SOUND_KEY = 'benchcheck_sound_v6';
     const THEME_KEY = 'benchcheck_theme_v6';
     const ACTIVE_TECH_KEY = 'benchcheck_active_tech_v6';
@@ -2009,6 +2193,50 @@
       ];
     }
 
+    function getDefaultPricelist() {
+      return {
+        woodwind: [
+          { instrument: 'PICCOLO', playingCond: '$99.00', recork: '$15.00', fullRepad: '$399.00' },
+          { instrument: 'FLUTE', playingCond: '$89.00', recork: '$15.00', fullRepad: '$399.00' },
+          { instrument: 'CLARINET', playingCond: '$89.00', recork: '$25.00', fullRepad: '$399.00' },
+          { instrument: 'ALTO CLARINET', playingCond: '$99.00', recork: '$25.00', fullRepad: '$449.00' },
+          { instrument: 'BASS CLARINET', playingCond: '$99.00', recork: '$25.00', fullRepad: '$499.00' },
+          { instrument: 'SOPRANO SAX', playingCond: '$89.00', recork: '$25.00', fullRepad: '$599.00' },
+          { instrument: 'ALTO SAX', playingCond: '$89.00', recork: '$25.00', fullRepad: '$699.00' },
+          { instrument: 'TENOR SAX', playingCond: '$99.00', recork: '$25.00', fullRepad: '$799.00' },
+          { instrument: 'BARI SAX', playingCond: '$109.00', recork: '$25.00', fullRepad: '$899.00' },
+          { instrument: 'OBOE', playingCond: '$99.00', recork: '$25.00', fullRepad: '$499.00' },
+          { instrument: 'BASSOON', playingCond: '$109.00', recork: '$25.00', fullRepad: '$559.00' }
+        ],
+        brass: [
+          { instrument: 'CORNET', playingCond: '$89.00', chemLacq: '$119.00', chemSil: '$149.00' },
+          { instrument: 'TRUMPET', playingCond: '$89.00', chemLacq: '$119.00', chemSil: '$149.00' },
+          { instrument: 'TROMBONE', playingCond: '$89.00', chemLacq: '$119.00', chemSil: '$149.00' },
+          { instrument: 'TRIGGER TROMBONE', playingCond: '$99.00', chemLacq: '$149.00', chemSil: '$169.00' },
+          { instrument: 'MELLOPHONE', playingCond: '$89.00', chemLacq: '$119.00', chemSil: '$149.00' },
+          { instrument: 'MARCHING BARITONE', playingCond: '$99.00', chemLacq: '$119.00', chemSil: '$149.00' },
+          { instrument: 'BARITONE - 3 VALVE', playingCond: '$99.00', chemLacq: '$119.00', chemSil: '$159.00' },
+          { instrument: 'BARITONE - 4 VALVE', playingCond: '$99.00', chemLacq: '$119.00', chemSil: '$159.00' },
+          { instrument: 'FRENCH HORN', playingCond: '$89.00', chemLacq: '$139.00', chemSil: '-' },
+          { instrument: 'DBL. FRENCH HORN', playingCond: '$99.00', chemLacq: '$149.00', chemSil: '-' },
+          { instrument: 'TUBA - 3 VALVE', playingCond: '$109.00', chemLacq: '$159.00', chemSil: '$199.00' },
+          { instrument: 'TUBA - 4 VALVE', playingCond: '$109.00', chemLacq: '$159.00', chemSil: '$199.00' },
+          { instrument: 'TUBA - ROTARY VALVE', playingCond: '$119.00', chemLacq: '$249.00', chemSil: '$289.00' },
+          { instrument: 'SOUSAPHONE', playingCond: '$119.00', chemLacq: '$249.00', chemSil: '$289.00' }
+        ],
+        standard: [
+          { item: 'SOLDER POINT', price: '$25.00' },
+          { item: 'SILVER SOLDER', price: '$35.00' },
+          { item: 'HANDSLIDE WORK', price: '$49.00' },
+          { item: 'STUCK SLIDE', price: '$10.00' },
+          { item: 'VALVE/CASING WORK (each)', price: '$49.00' },
+          { item: 'SINGLE PAD REPLACE (no pad)', price: '$15.00' },
+          { item: 'TENON RECORK', price: '$25.00' },
+          { item: 'SPRING REPLACEMENT', price: '$15.00' }
+        ]
+      };
+    }
+
     /* =========================================================
        MIGRATION HELPER (UPGRADES OLD "BRASS" / "OBOE / BASSOON")
        ========================================================= */
@@ -2070,6 +2298,7 @@
     let invParts = JSON.parse(localStorage.getItem(INV_PARTS_KEY) || 'null') || getDefaultParts();
     let invLogs = JSON.parse(localStorage.getItem(INV_LOGS_KEY) || '[]');
     let shopNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || 'null') || getDefaultNotes();
+    let pricelist = JSON.parse(localStorage.getItem(PRICE_KEY) || 'null') || getDefaultPricelist();
 
     migrateLegacyCategories();
 
@@ -2092,6 +2321,9 @@
     let invLowOnly = false;
     let invGlobalSearch = false;
     let collapsedFolders = {};
+
+    let priceSearchQuery = '';
+    let priceSectionFilter = 'ALL';
 
     let noteFilter = 'active';
     let lastUndoAction = null;
@@ -2125,6 +2357,7 @@
         invParts,
         invLogs,
         shopNotes,
+        pricelist,
         updatedAt: new Date().toISOString()
       };
     }
@@ -2140,9 +2373,12 @@
       if (Array.isArray(payload.invParts)) invParts = payload.invParts;
       if (Array.isArray(payload.invLogs)) invLogs = payload.invLogs;
       if (Array.isArray(payload.shopNotes)) shopNotes = payload.shopNotes;
+      if (payload.pricelist && payload.pricelist.woodwind && payload.pricelist.brass && payload.pricelist.standard) {
+        pricelist = payload.pricelist;
+      }
 
       const didMigrate = migrateLegacyCategories();
-      if (!invCategories.includes(activeInvCategory)) activeInvCategory = invCategories[0];
+      if (!invCategories.includes(activeInvCategory)) activeInvCategory = invCategories[0] || '';
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(duties));
       localStorage.setItem(LOG_KEY, JSON.stringify(logs));
@@ -2151,9 +2387,11 @@
       localStorage.setItem(INV_PARTS_KEY, JSON.stringify(invParts));
       localStorage.setItem(INV_LOGS_KEY, JSON.stringify(invLogs));
       localStorage.setItem(NOTES_KEY, JSON.stringify(shopNotes));
+      localStorage.setItem(PRICE_KEY, JSON.stringify(pricelist));
 
       renderDuties();
       renderInventory();
+      renderPricelist();
       renderNotes();
 
       if (didMigrate && db) {
@@ -2169,6 +2407,7 @@
       localStorage.setItem(INV_PARTS_KEY, JSON.stringify(invParts));
       localStorage.setItem(INV_LOGS_KEY, JSON.stringify(invLogs));
       localStorage.setItem(NOTES_KEY, JSON.stringify(shopNotes));
+      localStorage.setItem(PRICE_KEY, JSON.stringify(pricelist));
 
       if (db && !applyingRemoteSnapshot) {
         try {
@@ -2824,94 +3063,160 @@
     });
 
     /* =========================================================
-       VIEW 2: PARTS INVENTORY + TAP-AND-HOLD DRAG REORDERING
+       VIEW 2: PARTS INVENTORY & EDIT TABS MANAGER
        ========================================================= */
-    let tabDragState = {
-      holdTimer: null,
-      active: false,
-      draggedCat: null,
-      draggedEl: null,
-      startX: 0,
-      lastClientX: 0,
-      justDragged: false
-    };
+    const tabManagerModal = document.getElementById('tabManagerModalBackdrop');
 
-    function setupDraggableInstrumentTabs() {
-      const catBar = document.getElementById('invCategoryBar');
-      const tabs = Array.from(catBar.querySelectorAll('.inv-cat-tab[data-invcat]'));
+    document.getElementById('openTabManagerBtn').addEventListener('click', () => {
+      renderTabManagerList();
+      tabManagerModal.classList.add('open');
+    });
 
-      tabs.forEach(tab => {
-        tab.addEventListener('pointerdown', (e) => {
-          if (e.button !== undefined && e.button !== 0) return;
-          clearTimeout(tabDragState.holdTimer);
-          tabDragState.startX = e.clientX;
-          tabDragState.lastClientX = e.clientX;
-          tabDragState.draggedCat = tab.dataset.invcat;
-          tabDragState.draggedEl = tab;
+    document.getElementById('closeTabManagerBtn').addEventListener('click', () => {
+      tabManagerModal.classList.remove('open');
+      saveAllState();
+      renderInventory();
+    });
 
-          tabDragState.holdTimer = setTimeout(() => {
-            tabDragState.active = true;
-            tabDragState.justDragged = true;
-            tab.classList.add('dragging-tab');
-            try { tab.setPointerCapture(e.pointerId); } catch (_) {}
-            if (navigator.vibrate) navigator.vibrate(25);
-          }, 260);
-        });
+    document.getElementById('addTabInlineBtn').addEventListener('click', () => {
+      const inp = document.getElementById('newTabInlineInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (!invCategories.includes(name)) {
+        invCategories.push(name);
+        invBrandsByCat[name] = invBrandsByCat[name] || ['Yamaha'];
+        activeInvCategory = name;
+        saveAllState();
+        renderTabManagerList();
+        renderInventory();
+      }
+      inp.value = '';
+    });
 
-        tab.addEventListener('pointermove', (e) => {
-          if (!tabDragState.active) {
-            if (Math.abs(e.clientX - tabDragState.startX) > 10) {
-              clearTimeout(tabDragState.holdTimer);
-            }
-            return;
-          }
+    function renderTabManagerList() {
+      const listEl = document.getElementById('tabManagerList');
+      listEl.innerHTML = invCategories.map((cat, idx) => {
+        const partCount = invParts.filter(p => p.category === cat).length;
+        return `
+          <div class="tab-manager-row" data-catindex="${idx}">
+            <div class="tab-manager-left">
+              <span class="drag-grip" title="Drag to reorder">⋮⋮</span>
+              <span class="tab-manager-name">${escapeHtml(cat)}</span>
+              <span class="folder-pill">${partCount} part${partCount === 1 ? '' : 's'}</span>
+            </div>
+            <div class="tab-manager-actions">
+              <button type="button" class="btn-ghost" ${idx === 0 ? 'disabled' : ''} onclick="moveTabByStep(${idx}, -1)" title="Move up">↑</button>
+              <button type="button" class="btn-ghost" ${idx === invCategories.length - 1 ? 'disabled' : ''} onclick="moveTabByStep(${idx}, 1)" title="Move down">↓</button>
+              <button type="button" class="btn-ghost" onclick="renameInstrumentTab(${idx})" title="Rename tab">✎</button>
+              <button type="button" class="btn-ghost" style="color:var(--status-overdue);" onclick="deleteInstrumentTab(${idx})" title="Delete entire tab">🗑</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      attachVerticalRowDragHandlers(listEl);
+    }
+
+    function attachVerticalRowDragHandlers(listEl) {
+      let draggingRow = null;
+
+      listEl.querySelectorAll('.drag-grip').forEach(grip => {
+        grip.addEventListener('pointerdown', (e) => {
           e.preventDefault();
-          const dx = e.clientX - tabDragState.startX;
-          tab.style.transform = `translateX(${dx}px) scale(1.07) translateY(-2px)`;
+          const row = grip.closest('.tab-manager-row');
+          if (!row) return;
+          draggingRow = row;
+          row.classList.add('row-dragging');
+          try { grip.setPointerCapture(e.pointerId); } catch (_) {}
 
-          const allTabs = Array.from(catBar.querySelectorAll('.inv-cat-tab[data-invcat]'));
-          allTabs.forEach(t => t.classList.remove('drag-over-tab'));
-
-          for (const other of allTabs) {
-            if (other === tab) continue;
-            const rect = other.getBoundingClientRect();
-            const midX = rect.left + rect.width / 2;
-            if (e.clientX >= rect.left && e.clientX <= rect.right) {
-              const fromIdx = invCategories.indexOf(tabDragState.draggedCat);
-              const toIdx = invCategories.indexOf(other.dataset.invcat);
-              if (fromIdx !== -1 && toIdx !== -1 && fromIdx !== toIdx) {
-                const [moved] = invCategories.splice(fromIdx, 1);
-                invCategories.splice(toIdx, 0, moved);
-                if (e.clientX < midX) {
-                  catBar.insertBefore(tab, other);
-                } else {
-                  catBar.insertBefore(tab, other.nextSibling);
+          const onMove = (moveEv) => {
+            if (!draggingRow) return;
+            const rows = Array.from(listEl.querySelectorAll('.tab-manager-row'));
+            for (const targetRow of rows) {
+              if (targetRow === draggingRow) continue;
+              const rect = targetRow.getBoundingClientRect();
+              const midY = rect.top + rect.height / 2;
+              if (moveEv.clientY >= rect.top && moveEv.clientY <= rect.bottom) {
+                const fromIdx = Number(draggingRow.dataset.catindex);
+                const toIdx = Number(targetRow.dataset.catindex);
+                if (fromIdx !== toIdx) {
+                  const [moved] = invCategories.splice(fromIdx, 1);
+                  invCategories.splice(toIdx, 0, moved);
+                  renderTabManagerList();
+                  const updatedRows = Array.from(listEl.querySelectorAll('.tab-manager-row'));
+                  draggingRow = updatedRows[toIdx];
+                  if (draggingRow) draggingRow.classList.add('row-dragging');
                 }
-                tabDragState.startX = e.clientX;
-                tab.style.transform = `scale(1.07) translateY(-2px)`;
+                break;
               }
-              break;
             }
-          }
-        });
+          };
 
-        const endTabDrag = () => {
-          clearTimeout(tabDragState.holdTimer);
-          if (tabDragState.active) {
-            tabDragState.active = false;
-            tab.classList.remove('dragging-tab');
-            tab.style.transform = '';
-            catBar.querySelectorAll('.inv-cat-tab').forEach(t => t.classList.remove('drag-over-tab'));
+          const onUp = () => {
+            document.removeEventListener('pointermove', onMove);
+            document.removeEventListener('pointerup', onUp);
+            document.removeEventListener('pointercancel', onUp);
+            if (draggingRow) {
+              draggingRow.classList.remove('row-dragging');
+              draggingRow = null;
+            }
             saveAllState();
-            showToast('Updated instrument tab order', false);
-            setTimeout(() => { tabDragState.justDragged = false; }, 120);
-          }
-        };
+            renderInventory();
+          };
 
-        tab.addEventListener('pointerup', endTabDrag);
-        tab.addEventListener('pointercancel', endTabDrag);
+          document.addEventListener('pointermove', onMove);
+          document.addEventListener('pointerup', onUp);
+          document.addEventListener('pointercancel', onUp);
+        });
       });
     }
+
+    window.moveTabByStep = function(idx, delta) {
+      const targetIdx = idx + delta;
+      if (targetIdx < 0 || targetIdx >= invCategories.length) return;
+      const [moved] = invCategories.splice(idx, 1);
+      invCategories.splice(targetIdx, 0, moved);
+      saveAllState();
+      renderTabManagerList();
+      renderInventory();
+    };
+
+    window.renameInstrumentTab = function(idx) {
+      const oldName = invCategories[idx];
+      const nextName = prompt('Rename instrument tab:', oldName);
+      if (!nextName) return;
+      const clean = nextName.trim();
+      if (!clean || clean === oldName) return;
+      invCategories[idx] = clean;
+      invBrandsByCat[clean] = invBrandsByCat[oldName] || ['Yamaha'];
+      if (oldName !== clean) delete invBrandsByCat[oldName];
+      invParts.forEach(p => {
+        if (p.category === oldName) p.category = clean;
+      });
+      if (activeInvCategory === oldName) activeInvCategory = clean;
+      saveAllState();
+      renderTabManagerList();
+      renderInventory();
+    };
+
+    window.deleteInstrumentTab = function(idx) {
+      const catName = invCategories[idx];
+      const partCount = invParts.filter(p => p.category === catName).length;
+      const msg = partCount > 0
+        ? `Delete the entire "${catName}" tab AND all ${partCount} part(s) inside it?`
+        : `Delete the "${catName}" tab?`;
+      if (!confirm(msg)) return;
+
+      invCategories.splice(idx, 1);
+      delete invBrandsByCat[catName];
+      invParts = invParts.filter(p => p.category !== catName);
+      if (activeInvCategory === catName) {
+        activeInvCategory = invCategories[0] || '';
+      }
+      saveAllState();
+      renderTabManagerList();
+      renderInventory();
+    };
 
     function renderInventory() {
       const totalSkus = invParts.length;
@@ -2944,12 +3249,16 @@
         `;
       }).join('') + `<button type="button" class="inv-cat-tab add-cat" id="addCategoryTabBtn">+ Instrument Tab</button>`;
 
-      setupDraggableInstrumentTabs();
-
       document.getElementById('invLowOnlyBtn').classList.toggle('active', invLowOnly);
 
       const container = document.getElementById('brandFoldersContainer');
       const q = invSearchQuery.trim().toLowerCase();
+
+      if (!activeInvCategory && invCategories.length === 0) {
+        container.innerHTML = `<div class="empty-state">All instrument tabs were removed. Tap <strong>✎ Edit Tabs</strong> or <strong>+ Instrument Tab</strong> to create one.</div>`;
+        renderInvLogs();
+        return;
+      }
 
       if (invGlobalSearch && q) {
         const matchingParts = invParts.filter(p => {
@@ -3190,7 +3499,6 @@
     };
 
     document.getElementById('invCategoryBar').addEventListener('click', (e) => {
-      if (tabDragState.justDragged) return;
       const tabBtn = e.target.closest('.inv-cat-tab');
       if (!tabBtn) return;
       if (tabBtn.id === 'addCategoryTabBtn') {
@@ -3363,7 +3671,213 @@
     });
 
     /* =========================================================
-       VIEW 3: SHOP NOTES / BENCH REMINDERS
+       VIEW 3: SERVICE PRICELIST
+       ========================================================= */
+    function renderPricelist() {
+      const q = priceSearchQuery.trim().toLowerCase();
+      const container = document.getElementById('pricelistContainer');
+      let html = '';
+
+      if (priceSectionFilter === 'ALL' || priceSectionFilter === 'woodwind') {
+        const rows = pricelist.woodwind.filter(r => !q || r.instrument.toLowerCase().includes(q));
+        if (rows.length) {
+          html += `
+            <div class="pricelist-section">
+              <h3 class="pricelist-section-title">Woodwind Service Rates</h3>
+              <div class="parts-table-wrap">
+                <table class="price-table">
+                  <thead>
+                    <tr>
+                      <th>Instrument</th>
+                      <th>Playing Cond</th>
+                      <th>Recork</th>
+                      <th>Full Repad</th>
+                      <th style="text-align:right;">Edit</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.map(r => {
+                      const realIdx = pricelist.woodwind.indexOf(r);
+                      return `
+                        <tr>
+                          <td>${escapeHtml(r.instrument)}</td>
+                          <td>${escapeHtml(r.playingCond)}</td>
+                          <td>${escapeHtml(r.recork)}</td>
+                          <td>${escapeHtml(r.fullRepad)}</td>
+                          <td style="text-align:right;"><button type="button" class="btn-ghost" onclick="openPriceEdit('woodwind', ${realIdx})">✎</button></td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      if (priceSectionFilter === 'ALL' || priceSectionFilter === 'brass') {
+        const rows = pricelist.brass.filter(r => !q || r.instrument.toLowerCase().includes(q));
+        if (rows.length) {
+          html += `
+            <div class="pricelist-section">
+              <h3 class="pricelist-section-title">Brass Service Rates</h3>
+              <div class="parts-table-wrap">
+                <table class="price-table">
+                  <thead>
+                    <tr>
+                      <th>Instrument</th>
+                      <th>Playing Cond</th>
+                      <th>Chem Clean Lacq</th>
+                      <th>Chem Clean Sil</th>
+                      <th style="text-align:right;">Edit</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.map(r => {
+                      const realIdx = pricelist.brass.indexOf(r);
+                      return `
+                        <tr>
+                          <td>${escapeHtml(r.instrument)}</td>
+                          <td>${escapeHtml(r.playingCond)}</td>
+                          <td>${escapeHtml(r.chemLacq)}</td>
+                          <td>${escapeHtml(r.chemSil)}</td>
+                          <td style="text-align:right;"><button type="button" class="btn-ghost" onclick="openPriceEdit('brass', ${realIdx})">✎</button></td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      if (priceSectionFilter === 'ALL' || priceSectionFilter === 'standard') {
+        const rows = pricelist.standard.filter(r => !q || r.item.toLowerCase().includes(q));
+        if (rows.length) {
+          html += `
+            <div class="pricelist-section">
+              <h3 class="pricelist-section-title">Standard Work</h3>
+              <div class="parts-table-wrap">
+                <table class="price-table">
+                  <thead>
+                    <tr>
+                      <th>Standard Work</th>
+                      <th>Price</th>
+                      <th style="text-align:right;">Edit</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.map(r => {
+                      const realIdx = pricelist.standard.indexOf(r);
+                      return `
+                        <tr>
+                          <td>${escapeHtml(r.item)}</td>
+                          <td>${escapeHtml(r.price)}</td>
+                          <td style="text-align:right;"><button type="button" class="btn-ghost" onclick="openPriceEdit('standard', ${realIdx})">✎</button></td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      container.innerHTML = html || `<div class="empty-state">No service rates match "<strong>${escapeHtml(priceSearchQuery)}</strong>".</div>`;
+    }
+
+    const priceEditModal = document.getElementById('priceEditModalBackdrop');
+    window.openPriceEdit = function(secType, idx) {
+      const row = pricelist[secType]?.[idx];
+      if (!row) return;
+      document.getElementById('priceSecType').value = secType;
+      document.getElementById('priceRowIdx').value = idx;
+      const dyn = document.getElementById('priceFieldsDynamic');
+
+      if (secType === 'woodwind') {
+        document.getElementById('priceItemNameInput').value = row.instrument;
+        dyn.innerHTML = `
+          <div class="form-row">
+            <div class="form-group"><label>Playing Cond</label><input type="text" id="pf_playingCond" value="${escapeHtml(row.playingCond)}" /></div>
+            <div class="form-group"><label>Recork</label><input type="text" id="pf_recork" value="${escapeHtml(row.recork)}" /></div>
+          </div>
+          <div class="form-group"><label>Full Repad</label><input type="text" id="pf_fullRepad" value="${escapeHtml(row.fullRepad)}" /></div>
+        `;
+      } else if (secType === 'brass') {
+        document.getElementById('priceItemNameInput').value = row.instrument;
+        dyn.innerHTML = `
+          <div class="form-row">
+            <div class="form-group"><label>Playing Cond</label><input type="text" id="pf_playingCond" value="${escapeHtml(row.playingCond)}" /></div>
+            <div class="form-group"><label>Chem Clean Lacq</label><input type="text" id="pf_chemLacq" value="${escapeHtml(row.chemLacq)}" /></div>
+          </div>
+          <div class="form-group"><label>Chem Clean Sil</label><input type="text" id="pf_chemSil" value="${escapeHtml(row.chemSil)}" /></div>
+        `;
+      } else {
+        document.getElementById('priceItemNameInput').value = row.item;
+        dyn.innerHTML = `
+          <div class="form-group"><label>Price</label><input type="text" id="pf_price" value="${escapeHtml(row.price)}" /></div>
+        `;
+      }
+      priceEditModal.classList.add('open');
+    };
+
+    document.getElementById('closePriceEditBtn').addEventListener('click', () => priceEditModal.classList.remove('open'));
+
+    document.getElementById('priceEditForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const secType = document.getElementById('priceSecType').value;
+      const idx = Number(document.getElementById('priceRowIdx').value);
+      const row = pricelist[secType]?.[idx];
+      if (!row) return;
+
+      const labelVal = document.getElementById('priceItemNameInput').value.trim();
+      if (secType === 'woodwind') {
+        row.instrument = labelVal;
+        row.playingCond = document.getElementById('pf_playingCond').value.trim();
+        row.recork = document.getElementById('pf_recork').value.trim();
+        row.fullRepad = document.getElementById('pf_fullRepad').value.trim();
+      } else if (secType === 'brass') {
+        row.instrument = labelVal;
+        row.playingCond = document.getElementById('pf_playingCond').value.trim();
+        row.chemLacq = document.getElementById('pf_chemLacq').value.trim();
+        row.chemSil = document.getElementById('pf_chemSil').value.trim();
+      } else {
+        row.item = labelVal;
+        row.price = document.getElementById('pf_price').value.trim();
+      }
+
+      saveAllState();
+      priceEditModal.classList.remove('open');
+      renderPricelist();
+    });
+
+    document.getElementById('priceSearchInput').addEventListener('input', (e) => {
+      priceSearchQuery = e.target.value;
+      renderPricelist();
+    });
+
+    document.getElementById('priceSectionPills').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('pill')) return;
+      document.querySelectorAll('#priceSectionPills .pill').forEach(p => p.classList.remove('active'));
+      e.target.classList.add('active');
+      priceSectionFilter = e.target.dataset.pricesec;
+      renderPricelist();
+    });
+
+    document.getElementById('resetPricesBtn').addEventListener('click', () => {
+      if (!confirm('Reset Service Pricelist back to the original rates?')) return;
+      pricelist = getDefaultPricelist();
+      saveAllState();
+      renderPricelist();
+    });
+
+    /* =========================================================
+       VIEW 4: SHOP NOTES / BENCH REMINDERS
        ========================================================= */
     function renderNotes() {
       const openCount = shopNotes.filter(n => !n.resolved).length;
@@ -3546,10 +4060,12 @@
       invParts = getDefaultParts();
       invLogs = [];
       shopNotes = getDefaultNotes();
+      pricelist = getDefaultPricelist();
       activeInvCategory = invCategories[0];
       saveAllState();
       renderDuties();
       renderInventory();
+      renderPricelist();
       renderNotes();
       backupModal.classList.remove('open');
     });
@@ -3557,6 +4073,7 @@
     // Initial Render & Live Sync Connection
     renderDuties();
     renderInventory();
+    renderPricelist();
     renderNotes();
     connectFirestoreRoom();
   </script>
