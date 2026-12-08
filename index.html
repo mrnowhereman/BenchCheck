@@ -784,6 +784,31 @@
       margin-bottom: 16px;
     }
 
+    .est-card.editing-active {
+      border-color: var(--status-today);
+      box-shadow: 0 0 0 1px var(--status-today);
+    }
+
+    .est-editing-banner {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--status-today-bg);
+      border: 1px solid var(--status-today);
+      color: var(--status-today);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+
+    .est-editing-banner.open {
+      display: flex;
+    }
+
     .est-step-badge {
       display: inline-block;
       background: var(--accent-brass-dim);
@@ -1083,6 +1108,11 @@
       font-weight: 800;
     }
 
+    .est-btn-save.editing-mode {
+      background: var(--status-today);
+      color: #121417;
+    }
+
     .est-sheet-total-banner {
       display: flex;
       justify-content: space-between;
@@ -1118,6 +1148,10 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+    }
+
+    .sheet-row-editing td {
+      background: var(--status-today-bg) !important;
     }
 
     /* Full-Page Export Overlay for Quotes */
@@ -2363,8 +2397,14 @@
           <button type="button" class="btn-secondary" onclick="scrollToSchoolSheet()" id="headerSheetCount">Sheet: 0 items</button>
         </div>
 
+        <!-- EDITING SAVED INSTRUMENT BANNER -->
+        <div class="est-editing-banner" id="estEditingBanner">
+          <span id="estEditingBannerText">✎ Editing Saved Quote Item</span>
+          <button type="button" class="btn-secondary" style="padding:6px 11px; font-size:0.78rem;" onclick="cancelEditSheetRow()">Cancel Edit</button>
+        </div>
+
         <!-- STEP 1: CLIENT / SCHOOL & INSTRUMENT INFO -->
-        <div class="est-card">
+        <div class="est-card" id="estStep1Card">
           <div class="est-step-badge">Step 1</div>
           <h2>Client / School &amp; Instrument Info</h2>
 
@@ -2456,14 +2496,14 @@
         <!-- STEP 6: CURRENT INSTRUMENT SUMMARY & SAVE TO SHEET -->
         <div class="est-card">
           <div class="est-step-badge">Step 6</div>
-          <h2>Current Instrument Quote</h2>
+          <h2 id="currentQuoteSummaryHeading">Current Instrument Quote</h2>
           <ul id="summaryList" class="est-summary-list">
             <li style="color:var(--text-secondary); font-size:0.88rem; text-align:center; padding:12px 0;">No services or parts selected for this instrument yet.</li>
           </ul>
           <div id="summaryNotePreview"></div>
           <div class="est-actions-row">
-            <button type="button" class="btn-secondary" onclick="resetCurrentEstForm()">Clear Form</button>
-            <button type="button" class="est-btn-save" onclick="saveQuoteToSchoolSheet()">+ Save to Quote Sheet</button>
+            <button type="button" class="btn-secondary" id="estClearFormBtn" onclick="resetCurrentEstForm()">Clear Form</button>
+            <button type="button" class="est-btn-save" id="estSaveQuoteBtn" onclick="saveQuoteToSchoolSheet()">+ Save to Quote Sheet</button>
           </div>
         </div>
 
@@ -2476,7 +2516,7 @@
           </div>
 
           <div class="parts-table-wrap" style="border:1px solid var(--border); border-radius:var(--radius-md); background:var(--bg-primary);">
-            <table class="parts-table" style="min-width:640px;">
+            <table class="parts-table" style="min-width:680px;">
               <thead>
                 <tr>
                   <th>#</th>
@@ -2486,7 +2526,7 @@
                   <th>Services &amp; Parts</th>
                   <th>Notes</th>
                   <th>Total</th>
-                  <th></th>
+                  <th style="text-align:right;">Actions</th>
                 </tr>
               </thead>
               <tbody id="schoolSheetBody">
@@ -2740,7 +2780,7 @@
           <div style="font-size:0.72rem; color:var(--text-secondary); text-transform:uppercase; font-weight:700;">Instrument Total</div>
           <div style="font-size:1.35rem; font-weight:800; color:var(--status-ok);" id="grandTotal">$0.00</div>
         </div>
-        <button type="button" class="est-btn-save" style="padding:10px 14px;" onclick="saveQuoteToSchoolSheet()">Save</button>
+        <button type="button" class="est-btn-save" id="estStickySaveBtn" style="padding:10px 14px;" onclick="saveQuoteToSchoolSheet()">Save</button>
       </div>
     </div>
   </div>
@@ -2751,7 +2791,7 @@
       <div class="export-toolbar no-print">
         <button type="button" style="background:#e2e8f0; color:#0f172a; padding:10px 16px;" onclick="closeExportPage()">← Back to BenchCheck</button>
         <button type="button" style="background:#0284c7; color:#ffffff; padding:10px 16px;" onclick="copyExportTableText()">Copy Table Text</button>
-        <button type="button" style="background:#10b981; color:#06281e; padding:10px 16px;" onclick="window.print()">Print / Save PDF</button>
+        <button type="button" style="background:#10b981; color:#06281e; padding:10px 16px;" onclick="exportQuoteToFilesOrPrint()">Save / Print Quote</button>
       </div>
 
       <div class="export-doc-header">
@@ -3875,6 +3915,8 @@
     let selectedPrimaryServices = new Set();
     let addonQuantities = {};
     let customParts = [];
+    let editingSheetRowIndex = null;
+    let editingSheetSchoolName = null;
     const existingSchoolKeys = Object.keys(schoolSheets);
     let activeSchool = existingSchoolKeys.length > 0 ? existingSchoolKeys[existingSchoolKeys.length - 1] : '';
 
@@ -5475,6 +5517,9 @@
       });
 
       schoolSwitcher.addEventListener('change', (e) => {
+        if (editingSheetRowIndex !== null) {
+          clearEditQuoteState();
+        }
         activeSchool = e.target.value;
         schoolNameInput.value = activeSchool;
         renderSchoolSheet();
@@ -5497,47 +5542,171 @@
       renderSchoolSheet();
     }
 
+    function updateEditingUIState() {
+      const banner = document.getElementById('estEditingBanner');
+      const bannerText = document.getElementById('estEditingBannerText');
+      const step1Card = document.getElementById('estStep1Card');
+      const saveBtn = document.getElementById('estSaveQuoteBtn');
+      const stickyBtn = document.getElementById('estStickySaveBtn');
+      const clearBtn = document.getElementById('estClearFormBtn');
+      const summaryHeading = document.getElementById('currentQuoteSummaryHeading');
+
+      const isEditing = editingSheetRowIndex !== null;
+      banner.classList.toggle('open', isEditing);
+      step1Card.classList.toggle('editing-active', isEditing);
+      saveBtn.classList.toggle('editing-mode', isEditing);
+
+      if (isEditing) {
+        bannerText.textContent = `✎ Editing Item #${editingSheetRowIndex + 1} in ${editingSheetSchoolName || activeSchool}`;
+        saveBtn.textContent = '✓ Update Quote Item';
+        stickyBtn.textContent = 'Update';
+        clearBtn.textContent = 'Cancel Edit';
+        summaryHeading.textContent = `Editing Quote Item #${editingSheetRowIndex + 1}`;
+      } else {
+        saveBtn.textContent = '+ Save to Quote Sheet';
+        stickyBtn.textContent = 'Save';
+        clearBtn.textContent = 'Clear Form';
+        summaryHeading.textContent = 'Current Instrument Quote';
+      }
+    }
+
+    function clearEditQuoteState() {
+      editingSheetRowIndex = null;
+      editingSheetSchoolName = null;
+      updateEditingUIState();
+    }
+
+    window.cancelEditSheetRow = function() {
+      clearEditQuoteState();
+      resetCurrentEstForm();
+      renderSchoolSheet();
+      showToast('Edit cancelled', false);
+    };
+
+    window.editSchoolSheetRow = function(index) {
+      if (!activeSchool || !schoolSheets[activeSchool] || !schoolSheets[activeSchool][index]) return;
+      const row = schoolSheets[activeSchool][index];
+
+      editingSheetRowIndex = index;
+      editingSheetSchoolName = activeSchool;
+
+      // 1. Restore School, Brand, Serial, Notes
+      document.getElementById('schoolNameInput').value = activeSchool;
+      document.getElementById('brandInput').value = (!row.brand || row.brand === '—') ? '' : row.brand;
+      document.getElementById('serialInput').value = (!row.serial || row.serial === 'N/A') ? '' : row.serial;
+      document.getElementById('instrumentNotesInput').value = row.notes || '';
+
+      // 2. Match Instrument
+      const foundInstIdx = EST_INSTRUMENTS.findIndex(
+        i => i.name.toLowerCase() === String(row.instrument || '').toLowerCase()
+      );
+      selectedEstInstrumentIndex = foundInstIdx >= 0 ? foundInstIdx : 0;
+      const instrumentSelect = document.getElementById('instrumentSelect');
+      if (instrumentSelect) instrumentSelect.value = selectedEstInstrumentIndex;
+
+      // 3. Reset & Rehydrate Services, Add-Ons, and Replacement Parts
+      selectedPrimaryServices.clear();
+      addonQuantities = {};
+      customParts = [];
+
+      if (row.stateSnapshot) {
+        if (Array.isArray(row.stateSnapshot.primaryServices)) {
+          row.stateSnapshot.primaryServices.forEach(s => selectedPrimaryServices.add(s));
+        }
+        if (row.stateSnapshot.addonQuantities && typeof row.stateSnapshot.addonQuantities === 'object') {
+          addonQuantities = { ...row.stateSnapshot.addonQuantities };
+        }
+        if (Array.isArray(row.stateSnapshot.customParts)) {
+          customParts = JSON.parse(JSON.stringify(row.stateSnapshot.customParts));
+        }
+      } else if (row.work) {
+        // Fallback parser for older saved rows created before stateSnapshot existed
+        const inst = EST_INSTRUMENTS[selectedEstInstrumentIndex];
+        const partsTokens = String(row.work).split(/,\s*/);
+        partsTokens.forEach(token => {
+          const clean = token.trim();
+          if (!clean) return;
+
+          if (clean.startsWith('Part: ')) {
+            const m = clean.match(/^Part:\s*(.+?)\s*\(×(\d+)\)$/);
+            const pName = m ? m[1] : clean.replace(/^Part:\s*/, '');
+            const pQty = m ? Math.max(1, parseInt(m[2], 10)) : 1;
+            customParts.push({
+              id: 'part-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              name: pName,
+              price: 0,
+              qty: pQty
+            });
+            return;
+          }
+
+          if (inst && Object.prototype.hasOwnProperty.call(inst.services, clean) && inst.services[clean] !== null) {
+            selectedPrimaryServices.add(clean);
+            return;
+          }
+
+          const qtyMatch = clean.match(/^(.+?)\s*\(×(\d+)\)$/);
+          const itemLabel = qtyMatch ? qtyMatch[1] : clean;
+          const itemQty = qtyMatch ? Math.max(1, parseInt(qtyMatch[2], 10)) : 1;
+          const matchedAddon = EST_STANDARD_WORK.find(
+            a => a.name.toLowerCase() === itemLabel.toLowerCase()
+          );
+          if (matchedAddon) {
+            addonQuantities[matchedAddon.id] = itemQty;
+          }
+        });
+      }
+
+      renderEstInstrumentDetails();
+      renderEstAddons();
+      renderEstCustomParts();
+      updateEstTotals();
+      updateEditingUIState();
+      renderSchoolSheet();
+
+      const step1 = document.getElementById('estStep1Card');
+      if (step1) step1.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      showToast(`Loaded Item #${index + 1} (${row.instrument}) for editing`, false);
+    };
+
     function renderEstInstrumentDetails() {
       const inst = EST_INSTRUMENTS[selectedEstInstrumentIndex] || EST_INSTRUMENTS[0];
       if (!inst) return;
-      const categoryBadge = document.getElementById('categoryBadge');
-      categoryBadge.textContent = `${inst.type} Section`;
-      categoryBadge.className = `est-cat-tag ${inst.type === 'Woodwind' ? 'est-tag-woodwind' : 'est-tag-brass'}`;
+      const badge = document.getElementById('categoryBadge');
+      badge.textContent = inst.type === 'Woodwind' ? 'WOODWIND' : 'BRASS';
+      badge.className = 'est-cat-tag ' + (inst.type === 'Woodwind' ? 'est-tag-woodwind' : 'est-tag-brass');
+
       document.getElementById('serviceSectionTitle').textContent = `${inst.name} Services`;
       document.getElementById('footerInstrument').textContent = inst.name;
 
       const container = document.getElementById('instrumentServicesContainer');
       container.innerHTML = '';
+
       Object.entries(inst.services).forEach(([serviceName, price]) => {
-        const isAvailable = price !== null && Number.isFinite(price);
-        if (!isAvailable && selectedPrimaryServices.has(serviceName)) {
-          selectedPrimaryServices.delete(serviceName);
-        }
+        const isDisabled = price === null;
         const isSelected = selectedPrimaryServices.has(serviceName);
 
-        const card = document.createElement('div');
-        card.className = `est-service-option ${isSelected ? 'selected' : ''} ${!isAvailable ? 'disabled' : ''}`;
-        card.innerHTML = `
+        const row = document.createElement('div');
+        row.className = 'est-service-option' +
+          (isSelected ? ' selected' : '') +
+          (isDisabled ? ' disabled' : '');
+
+        row.innerHTML = `
           <div class="est-service-info">
             <div class="est-checkbox-ui"></div>
             <div>
               <div class="est-service-name">${escapeHtml(serviceName)}</div>
-              <div class="est-service-sub">${isAvailable ? 'Standard shop package' : 'Not applicable for this model'}</div>
+              <div class="est-service-sub">${isDisabled ? 'Not available for this instrument' : 'Tap to include'}</div>
             </div>
           </div>
-          <div class="est-service-price">${isAvailable ? '$' + price.toFixed(2) : 'N/A'}</div>
+          <div class="est-service-price">${isDisabled ? 'N/A' : '$' + price.toFixed(2)}</div>
         `;
 
-        if (isAvailable) {
-          card.addEventListener('click', () => {
+        if (!isDisabled) {
+          row.addEventListener('click', () => {
             if (selectedPrimaryServices.has(serviceName)) {
               selectedPrimaryServices.delete(serviceName);
             } else {
-              if (serviceName.includes('Chem Clean')) {
-                selectedPrimaryServices.forEach(s => {
-                  if (s.includes('Chem Clean')) selectedPrimaryServices.delete(s);
-                });
-              }
               selectedPrimaryServices.add(serviceName);
             }
             renderEstInstrumentDetails();
@@ -5545,70 +5714,78 @@
           });
         }
 
-        container.appendChild(card);
+        container.appendChild(row);
       });
     }
 
     function renderEstAddons() {
-      const addonsContainer = document.getElementById('addonsContainer');
-      addonsContainer.innerHTML = '';
+      const container = document.getElementById('addonsContainer');
+      container.innerHTML = '';
+
       EST_STANDARD_WORK.forEach((item) => {
         const qty = addonQuantities[item.id] || 0;
         const row = document.createElement('div');
         row.className = 'est-addon-row';
+
         row.innerHTML = `
-          <div style="padding-right:10px;">
-            <div style="font-weight:700; font-size:0.92rem;">${escapeHtml(item.name)}</div>
-            <div style="font-size:0.8rem; color:var(--text-secondary);">$${item.price.toFixed(2)} each</div>
+          <div>
+            <div style="font-weight:700; font-size:0.93rem;">${escapeHtml(item.name)}</div>
+            <div style="font-size:0.82rem; font-weight:700; color:var(--accent-brass);">$${item.price.toFixed(2)} each</div>
           </div>
           <div class="est-stepper">
-            <button type="button" onclick="changeAddonQty('${item.id}', -1)">−</button>
-            <span id="qty-${item.id}">${qty}</span>
-            <button type="button" onclick="changeAddonQty('${item.id}', 1)">+</button>
+            <button type="button" aria-label="Decrease ${escapeHtml(item.name)}">−</button>
+            <span>${qty}</span>
+            <button type="button" aria-label="Increase ${escapeHtml(item.name)}">+</button>
           </div>
         `;
-        addonsContainer.appendChild(row);
+
+        const buttons = row.querySelectorAll('button');
+        buttons[0].addEventListener('click', () => {
+          if (addonQuantities[item.id] > 0) {
+            addonQuantities[item.id]--;
+            if (addonQuantities[item.id] === 0) delete addonQuantities[item.id];
+            renderEstAddons();
+            updateEstTotals();
+          }
+        });
+
+        buttons[1].addEventListener('click', () => {
+          addonQuantities[item.id] = (addonQuantities[item.id] || 0) + 1;
+          renderEstAddons();
+          updateEstTotals();
+        });
+
+        container.appendChild(row);
       });
     }
 
-    window.changeAddonQty = function(id, delta) {
-      const current = addonQuantities[id] || 0;
-      const next = Math.max(0, current + delta);
-      addonQuantities[id] = next;
-      const qtyEl = document.getElementById(`qty-${id}`);
-      if (qtyEl) qtyEl.textContent = next;
-      updateEstTotals();
-    };
-
     window.addCustomPart = function() {
-      const nameEl = document.getElementById('customPartName');
-      const priceEl = document.getElementById('customPartPrice');
-      const name = nameEl.value.trim();
-      const rawPrice = parseFloat(priceEl.value);
+      const nameInput = document.getElementById('customPartName');
+      const priceInput = document.getElementById('customPartPrice');
+      const name = nameInput.value.trim();
+      const price = parseFloat(priceInput.value);
 
       if (!name) {
-        showToast('Enter a replacement part name!', false);
-        nameEl.focus();
+        alert('Please enter a replacement part name.');
+        nameInput.focus();
         return;
       }
 
-      if (isNaN(rawPrice) || rawPrice < 0) {
-        showToast('Enter a valid part price!', false);
-        priceEl.focus();
+      if (isNaN(price) || price < 0) {
+        alert('Please enter a valid part price ($0.00 or higher).');
+        priceInput.focus();
         return;
       }
 
       customParts.push({
-        id: Date.now() + Math.random(),
-        name: name,
-        price: Number(rawPrice.toFixed(2)),
+        id: 'part-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name,
+        price,
         qty: 1
       });
 
-      nameEl.value = '';
-      priceEl.value = '';
-      nameEl.focus();
-
+      nameInput.value = '';
+      priceInput.value = '';
       renderEstCustomParts();
       updateEstTotals();
     };
@@ -5616,11 +5793,9 @@
     window.changeCustomPartQty = function(id, delta) {
       const idx = customParts.findIndex(p => p.id === id);
       if (idx === -1) return;
-      const nextQty = customParts[idx].qty + delta;
-      if (nextQty <= 0) {
+      customParts[idx].qty += delta;
+      if (customParts[idx].qty <= 0) {
         customParts.splice(idx, 1);
-      } else {
-        customParts[idx].qty = nextQty;
       }
       renderEstCustomParts();
       updateEstTotals();
@@ -5633,230 +5808,291 @@
     };
 
     function renderEstCustomParts() {
-      const customPartsList = document.getElementById('customPartsList');
-      if (customParts.length === 0) {
-        customPartsList.innerHTML = '';
-        return;
-      }
+      const list = document.getElementById('customPartsList');
+      list.innerHTML = '';
 
-      customPartsList.innerHTML = customParts.map(part => {
-        const lineTotal = part.price * part.qty;
-        return `
-          <div class="est-part-item">
-            <div style="flex:1; min-width:150px;">
-              <div style="font-weight:700; font-size:0.92rem;">Part: ${escapeHtml(part.name)}</div>
-              <div style="font-size:0.78rem; color:var(--text-secondary);">$${part.price.toFixed(2)} each · Line total: <strong>$${lineTotal.toFixed(2)}</strong></div>
+      if (customParts.length === 0) return;
+
+      customParts.forEach((part) => {
+        const row = document.createElement('div');
+        row.className = 'est-part-item';
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(part.name)}</div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">$${part.price.toFixed(2)} each · Subtotal: <strong>$${(part.price * part.qty).toFixed(2)}</strong></div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="est-stepper">
+              <button type="button" onclick="changeCustomPartQty('${part.id}', -1)">−</button>
+              <span>${part.qty}</span>
+              <button type="button" onclick="changeCustomPartQty('${part.id}', 1)">+</button>
             </div>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div class="est-stepper">
-                <button type="button" onclick="changeCustomPartQty(${part.id}, -1)">−</button>
-                <span>${part.qty}</span>
-                <button type="button" onclick="changeCustomPartQty(${part.id}, 1)">+</button>
-              </div>
-              <button type="button" class="btn-danger" style="padding:6px 10px; font-size:0.78rem;" onclick="removeCustomPart(${part.id})">Remove</button>
-            </div>
+            <button type="button" class="btn-danger" style="padding:6px 10px; font-size:0.78rem;" onclick="removeCustomPart('${part.id}')">Remove</button>
           </div>
         `;
-      }).join('');
+        list.appendChild(row);
+      });
     }
 
-    function getEstLineItems() {
+    function getCurrentInstrumentBreakdown() {
       const inst = EST_INSTRUMENTS[selectedEstInstrumentIndex] || EST_INSTRUMENTS[0];
-      const items = [];
       let total = 0;
+      let count = 0;
+      const lines = [];
 
       if (inst) {
-        selectedPrimaryServices.forEach(serviceName => {
+        selectedPrimaryServices.forEach((serviceName) => {
           const price = inst.services[serviceName];
-          if (price !== null && price !== undefined) {
-            items.push({ label: `${inst.name} - ${serviceName}`, price });
+          if (typeof price === 'number') {
             total += price;
+            count += 1;
+            lines.push({ label: `${inst.name}: ${serviceName}`, shortLabel: serviceName, amount: price });
           }
         });
       }
 
-      EST_STANDARD_WORK.forEach(item => {
+      EST_STANDARD_WORK.forEach((item) => {
         const qty = addonQuantities[item.id] || 0;
         if (qty > 0) {
-          const lineTotal = qty * item.price;
-          items.push({ label: `${item.name} (×${qty})`, price: lineTotal });
-          total += lineTotal;
+          const subtotal = qty * item.price;
+          total += subtotal;
+          count += qty;
+          const shortLabel = qty > 1 ? `${item.name} (×${qty})` : item.name;
+          lines.push({ label: `${item.name} × ${qty}`, shortLabel, amount: subtotal });
         }
       });
 
-      customParts.forEach(part => {
-        const lineTotal = part.qty * part.price;
-        items.push({ label: `Part: ${part.name} (×${part.qty})`, price: lineTotal });
-        total += lineTotal;
+      customParts.forEach((part) => {
+        const subtotal = part.price * part.qty;
+        total += subtotal;
+        count += part.qty;
+        const shortLabel = part.qty > 1 ? `Part: ${part.name} (×${part.qty})` : `Part: ${part.name}`;
+        lines.push({ label: `Part: ${part.name} × ${part.qty}`, shortLabel, amount: subtotal });
       });
 
-      return { items, total };
+      return { inst, total, count, lines };
     }
 
     function updateEstTotals() {
-      const { items, total } = getEstLineItems();
-      const summaryList = document.getElementById('summaryList');
-      const summaryNotePreview = document.getElementById('summaryNotePreview');
+      const { total, count, lines } = getCurrentInstrumentBreakdown();
       const noteText = document.getElementById('instrumentNotesInput').value.trim();
 
-      document.getElementById('grandTotal').textContent = `$${total.toFixed(2)}`;
-      document.getElementById('itemCount').textContent = `${items.length} item${items.length === 1 ? '' : 's'} selected`;
+      document.getElementById('grandTotal').textContent = '$' + total.toFixed(2);
+      document.getElementById('itemCount').textContent = `${count} ${count === 1 ? 'item' : 'items'} selected`;
 
-      if (items.length === 0) {
+      const summaryList = document.getElementById('summaryList');
+      summaryList.innerHTML = '';
+
+      if (lines.length === 0) {
         summaryList.innerHTML = `<li style="color:var(--text-secondary); font-size:0.88rem; text-align:center; padding:12px 0;">No services or parts selected for this instrument yet.</li>`;
       } else {
-        summaryList.innerHTML = items.map(item => `
-          <li class="est-summary-item">
-            <span style="font-weight:500;">${escapeHtml(item.label)}</span>
-            <span style="font-weight:700;">$${item.price.toFixed(2)}</span>
-          </li>
-        `).join('');
+        lines.forEach((line) => {
+          const li = document.createElement('li');
+          li.className = 'est-summary-item';
+          li.innerHTML = `
+            <span>${escapeHtml(line.label)}</span>
+            <strong>$${line.amount.toFixed(2)}</strong>
+          `;
+          summaryList.appendChild(li);
+        });
       }
 
+      const summaryNotePreview = document.getElementById('summaryNotePreview');
       if (noteText) {
-        summaryNotePreview.innerHTML = `
-          <div class="est-summary-note-box">
-            <strong>Instrument Note:</strong> ${escapeHtml(noteText)}
-          </div>
-        `;
+        summaryNotePreview.innerHTML = `<div class="est-summary-note-box"><strong>Instrument Note:</strong> ${escapeHtml(noteText)}</div>`;
       } else {
         summaryNotePreview.innerHTML = '';
       }
     }
 
     window.resetCurrentEstForm = function() {
+      if (editingSheetRowIndex !== null) {
+        clearEditQuoteState();
+      }
+      document.getElementById('brandInput').value = '';
+      document.getElementById('serialInput').value = '';
+      document.getElementById('instrumentNotesInput').value = '';
+      document.getElementById('customPartName').value = '';
+      document.getElementById('customPartPrice').value = '';
       selectedPrimaryServices.clear();
       addonQuantities = {};
       customParts = [];
-      document.getElementById('brandInput').value = '';
-      document.getElementById('serialInput').value = '';
-      document.getElementById('customPartName').value = '';
-      document.getElementById('customPartPrice').value = '';
-      document.getElementById('instrumentNotesInput').value = '';
       renderEstInstrumentDetails();
       renderEstAddons();
       renderEstCustomParts();
       updateEstTotals();
+      renderSchoolSheet();
     };
 
     window.saveQuoteToSchoolSheet = function() {
       const schoolName = document.getElementById('schoolNameInput').value.trim();
       if (!schoolName) {
-        showToast('Please enter a School / Client Name first!', false);
+        alert('Please enter a School or Client Name in Step 1 before saving.');
         document.getElementById('schoolNameInput').focus();
         return;
       }
 
-      const { items, total } = getEstLineItems();
-      if (items.length === 0) {
-        showToast('Select at least one service or part before saving!', false);
-        return;
-      }
-
-      const inst = EST_INSTRUMENTS[selectedEstInstrumentIndex];
       const brand = document.getElementById('brandInput').value.trim() || '—';
       const serial = document.getElementById('serialInput').value.trim() || 'N/A';
       const notes = document.getElementById('instrumentNotesInput').value.trim();
+      const { inst, total, lines } = getCurrentInstrumentBreakdown();
+
+      if (lines.length === 0) {
+        alert('Please select at least one service, standard repair, or replacement part.');
+        return;
+      }
 
       if (!schoolSheets[schoolName]) {
         schoolSheets[schoolName] = [];
       }
 
-      schoolSheets[schoolName].push({
-        id: Date.now() + Math.random(),
+      const quoteEntry = {
         brand,
         instrument: inst.name,
         serial,
-        work: items.map(i => i.label).join(', '),
+        work: lines.map(l => l.shortLabel).join(', '),
         notes,
-        total
-      });
+        total,
+        stateSnapshot: {
+          primaryServices: Array.from(selectedPrimaryServices),
+          addonQuantities: { ...addonQuantities },
+          customParts: JSON.parse(JSON.stringify(customParts))
+        }
+      };
+
+      const wasEditing = editingSheetRowIndex !== null;
+      if (wasEditing) {
+        const targetSchool = editingSheetSchoolName || schoolName;
+        if (targetSchool === schoolName && schoolSheets[schoolName] && schoolSheets[schoolName][editingSheetRowIndex]) {
+          schoolSheets[schoolName][editingSheetRowIndex] = quoteEntry;
+        } else {
+          if (schoolSheets[targetSchool] && schoolSheets[targetSchool][editingSheetRowIndex]) {
+            schoolSheets[targetSchool].splice(editingSheetRowIndex, 1);
+            if (schoolSheets[targetSchool].length === 0) {
+              delete schoolSheets[targetSchool];
+            }
+          }
+          schoolSheets[schoolName].push(quoteEntry);
+        }
+        clearEditQuoteState();
+      } else {
+        schoolSheets[schoolName].push(quoteEntry);
+      }
 
       activeSchool = schoolName;
       saveAllState();
-
       refreshSchoolControls();
       renderSchoolSheet();
-      resetCurrentEstForm();
 
-      showToast(`Saved ${inst.name} ($${total.toFixed(2)}) to ${schoolName}!`, false);
+      document.getElementById('brandInput').value = '';
+      document.getElementById('serialInput').value = '';
+      document.getElementById('instrumentNotesInput').value = '';
+      document.getElementById('customPartName').value = '';
+      document.getElementById('customPartPrice').value = '';
+      selectedPrimaryServices.clear();
+      addonQuantities = {};
+      customParts = [];
+      renderEstInstrumentDetails();
+      renderEstAddons();
+      renderEstCustomParts();
+      updateEstTotals();
+
+      playChime('done');
+      showToast(wasEditing ? `Updated ${inst.name} in ${schoolName}` : `Saved ${inst.name} to ${schoolName}`, false);
     };
 
     function refreshSchoolControls() {
-      const schools = Object.keys(schoolSheets);
-      const savedSchoolsList = document.getElementById('savedSchoolsList');
-      const schoolSwitcher = document.getElementById('schoolSwitcher');
+      const names = Object.keys(schoolSheets);
+      const datalist = document.getElementById('savedSchoolsList');
+      const switcher = document.getElementById('schoolSwitcher');
 
-      if (savedSchoolsList) {
-        savedSchoolsList.innerHTML = schools.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
-      }
+      datalist.innerHTML = '';
+      switcher.innerHTML = '';
 
-      if (schoolSwitcher) {
-        if (schools.length === 0) {
-          schoolSwitcher.innerHTML = '<option value="">No saved sheets</option>';
-        } else {
-          schoolSwitcher.innerHTML = schools.map(s =>
-            `<option value="${escapeHtml(s)}" ${s === activeSchool ? 'selected' : ''}>${escapeHtml(s)} (${schoolSheets[s].length})</option>`
-          ).join('');
-        }
-      }
-
-      const totalSaved = schools.reduce((sum, s) => sum + (schoolSheets[s]?.length || 0), 0);
-      const navBadge = document.getElementById('navEstimatorBadge');
-      if (navBadge) navBadge.textContent = totalSaved;
-    }
-
-    function renderSchoolSheet() {
-      const sheetBody = document.getElementById('schoolSheetBody');
-      const activeSheetTitle = document.getElementById('activeSheetTitle');
-      const sheetInstrumentCount = document.getElementById('sheetInstrumentCount');
-      const sheetGrandTotal = document.getElementById('sheetGrandTotal');
-      const headerSheetCount = document.getElementById('headerSheetCount');
-
-      if (!activeSchool || !schoolSheets[activeSchool]) {
-        activeSheetTitle.textContent = activeSchool ? `${activeSchool} — Quote Sheet` : 'Current Quote Sheet';
-        sheetBody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-secondary); padding:18px;">No instruments saved to this quote sheet yet.</td></tr>`;
-        sheetInstrumentCount.textContent = '0 instruments';
-        sheetGrandTotal.textContent = '$0.00';
-        headerSheetCount.textContent = 'Sheet: 0 items';
+      if (names.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No quote sheets saved yet';
+        switcher.appendChild(opt);
         return;
       }
 
-      const rows = schoolSheets[activeSchool];
-      activeSheetTitle.textContent = `${activeSchool} — Quote Sheet`;
-      headerSheetCount.textContent = `Sheet: ${rows.length} item${rows.length === 1 ? '' : 's'}`;
+      names.forEach((name) => {
+        const dOpt = document.createElement('option');
+        dOpt.value = name;
+        datalist.appendChild(dOpt);
 
-      if (rows.length === 0) {
-        sheetBody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-secondary); padding:18px;">No instruments saved to this quote sheet yet.</td></tr>`;
-        sheetInstrumentCount.textContent = '0 instruments';
-        sheetGrandTotal.textContent = '$0.00';
+        const sOpt = document.createElement('option');
+        sOpt.value = name;
+        sOpt.textContent = `${name} (${schoolSheets[name].length})`;
+        if (name === activeSchool) sOpt.selected = true;
+        switcher.appendChild(sOpt);
+      });
+    }
+
+    function renderSchoolSheet() {
+      const tbody = document.getElementById('schoolSheetBody');
+      const titleEl = document.getElementById('activeSheetTitle');
+      const countEl = document.getElementById('sheetInstrumentCount');
+      const totalEl = document.getElementById('sheetGrandTotal');
+      const headerBadge = document.getElementById('headerSheetCount');
+      const navBadge = document.getElementById('navEstimatorBadge');
+
+      const totalSavedInstruments = Object.values(schoolSheets).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
+      if (navBadge) navBadge.textContent = totalSavedInstruments;
+
+      const items = (activeSchool && schoolSheets[activeSchool]) ? schoolSheets[activeSchool] : [];
+      titleEl.textContent = activeSchool ? `${activeSchool} — Quote Sheet` : 'Current Quote Sheet';
+      headerBadge.textContent = `Sheet: ${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+
+      tbody.innerHTML = '';
+      if (items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align:center; color:var(--text-secondary); padding:18px;">
+              No instruments saved for this client yet.
+            </td>
+          </tr>
+        `;
+        countEl.textContent = '0 instruments';
+        totalEl.textContent = '$0.00';
         return;
       }
 
       let grand = 0;
-      sheetBody.innerHTML = rows.map((row, idx) => {
-        grand += Number(row.total) || 0;
-        const noteDisplay = row.notes && row.notes.trim() ? escapeHtml(row.notes) : '—';
-        return `
-          <tr>
-            <td><strong>${idx + 1}</strong></td>
-            <td>${escapeHtml(row.brand || '—')}</td>
-            <td><strong>${escapeHtml(row.instrument)}</strong></td>
-            <td><span style="font-family:monospace;">${escapeHtml(row.serial)}</span></td>
-            <td>${escapeHtml(row.work)}</td>
-            <td style="max-width:170px; color:var(--text-secondary);">${noteDisplay}</td>
-            <td style="font-weight:800; color:var(--status-ok);">$${(Number(row.total) || 0).toFixed(2)}</td>
-            <td><button type="button" class="btn-danger" style="padding:4px 8px; font-size:0.75rem;" onclick="deleteSchoolSheetRow(${idx})">✕</button></td>
-          </tr>
+      items.forEach((row, index) => {
+        grand += row.total;
+        const isRowEditing = editingSheetRowIndex === index && editingSheetSchoolName === activeSchool;
+        const tr = document.createElement('tr');
+        if (isRowEditing) tr.className = 'sheet-row-editing';
+        tr.innerHTML = `
+          <td><strong>${index + 1}</strong></td>
+          <td>${escapeHtml(row.brand || '—')}</td>
+          <td><strong>${escapeHtml(row.instrument)}</strong></td>
+          <td><code style="font-size:0.8rem;">${escapeHtml(row.serial)}</code></td>
+          <td>${escapeHtml(row.work)}</td>
+          <td style="color:var(--text-secondary); font-size:0.8rem; max-width:170px;">${row.notes ? escapeHtml(row.notes) : '—'}</td>
+          <td><strong>$${row.total.toFixed(2)}</strong></td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.78rem; margin-right:4px;" onclick="editSchoolSheetRow(${index})" title="Edit instrument quote">✎ Edit</button>
+            <button type="button" class="btn-danger" style="padding:5px 9px; font-size:0.78rem;" onclick="removeSchoolSheetRow(${index})" title="Remove row">✕</button>
+          </td>
         `;
-      }).join('');
+        tbody.appendChild(tr);
+      });
 
-      sheetInstrumentCount.textContent = `${rows.length} instrument${rows.length === 1 ? '' : 's'}`;
-      sheetGrandTotal.textContent = `$${grand.toFixed(2)}`;
+      countEl.textContent = `${items.length} ${items.length === 1 ? 'instrument' : 'instruments'}`;
+      totalEl.textContent = '$' + grand.toFixed(2);
     }
 
-    window.deleteSchoolSheetRow = function(index) {
+    window.removeSchoolSheetRow = function(index) {
       if (!activeSchool || !schoolSheets[activeSchool]) return;
+      if (editingSheetRowIndex === index && editingSheetSchoolName === activeSchool) {
+        clearEditQuoteState();
+      } else if (editingSheetRowIndex !== null && editingSheetSchoolName === activeSchool && index < editingSheetRowIndex) {
+        editingSheetRowIndex -= 1;
+        updateEditingUIState();
+      }
       schoolSheets[activeSchool].splice(index, 1);
       if (schoolSheets[activeSchool].length === 0) {
         delete schoolSheets[activeSchool];
@@ -5870,11 +6106,11 @@
     };
 
     window.clearCurrentSchoolSheet = function() {
-      if (!activeSchool || !schoolSheets[activeSchool]) {
-        showToast('No active quote sheet to delete.', false);
-        return;
-      }
+      if (!activeSchool || !schoolSheets[activeSchool]) return;
       if (!confirm(`Delete the entire quote sheet for "${activeSchool}"?`)) return;
+      if (editingSheetSchoolName === activeSchool) {
+        clearEditQuoteState();
+      }
       delete schoolSheets[activeSchool];
       const remaining = Object.keys(schoolSheets);
       activeSchool = remaining.length > 0 ? remaining[0] : '';
@@ -5882,7 +6118,6 @@
       saveAllState();
       refreshSchoolControls();
       renderSchoolSheet();
-      showToast('Quote sheet deleted', false);
     };
 
     window.scrollToSchoolSheet = function() {
@@ -5890,32 +6125,34 @@
     };
 
     window.openExportPage = function() {
-      if (!activeSchool || !schoolSheets[activeSchool] || schoolSheets[activeSchool].length === 0) {
-        showToast('Save at least one instrument to the quote sheet first!', false);
+      const items = (activeSchool && schoolSheets[activeSchool]) ? schoolSheets[activeSchool] : [];
+      if (items.length === 0) {
+        alert('Save at least one instrument to the quote sheet before exporting.');
         return;
       }
 
-      const rows = schoolSheets[activeSchool];
       document.getElementById('exportSchoolHeading').textContent = activeSchool;
-      document.getElementById('exportDate').textContent = `Date: ${new Date().toLocaleDateString()}`;
-      document.getElementById('exportCount').textContent = `Total Instruments: ${rows.length}`;
+      document.getElementById('exportDate').textContent = 'Date: ' + new Date().toLocaleDateString();
+      document.getElementById('exportCount').textContent = `Total Instruments: ${items.length}`;
 
+      const tbody = document.getElementById('exportTableBody');
+      tbody.innerHTML = '';
       let grand = 0;
-      document.getElementById('exportTableBody').innerHTML = rows.map((row, idx) => {
-        grand += Number(row.total) || 0;
-        const noteDisplay = row.notes && row.notes.trim() ? escapeHtml(row.notes) : '—';
-        return `
-          <tr>
-            <td><strong>${idx + 1}</strong></td>
-            <td>${escapeHtml(row.brand || '—')}</td>
-            <td><strong>${escapeHtml(row.instrument)}</strong></td>
-            <td style="font-family:monospace;">${escapeHtml(row.serial)}</td>
-            <td>${escapeHtml(row.work)}</td>
-            <td>${noteDisplay}</td>
-            <td style="text-align:right; font-weight:700;">$${(Number(row.total) || 0).toFixed(2)}</td>
-          </tr>
+
+      items.forEach((row, idx) => {
+        grand += row.total;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(row.brand || '—')}</td>
+          <td><strong>${escapeHtml(row.instrument)}</strong></td>
+          <td>${escapeHtml(row.serial)}</td>
+          <td>${escapeHtml(row.work)}</td>
+          <td>${row.notes ? escapeHtml(row.notes) : '—'}</td>
+          <td style="text-align:right; font-weight:700;">$${row.total.toFixed(2)}</td>
         `;
-      }).join('');
+        tbody.appendChild(tr);
+      });
 
       document.getElementById('exportGrandTotal').textContent = `Total Estimated Repair Cost: $${grand.toFixed(2)}`;
       document.getElementById('exportOverlay').classList.add('open');
@@ -5925,89 +6162,202 @@
       document.getElementById('exportOverlay').classList.remove('open');
     };
 
+    window.exportQuoteToFilesOrPrint = async function() {
+      const items = (activeSchool && schoolSheets[activeSchool]) ? schoolSheets[activeSchool] : [];
+      if (items.length === 0) return;
+
+      const dateStr = new Date().toLocaleDateString();
+      const safeSchoolSlug = (activeSchool || 'Repair_Quote')
+        .replace(/[^a-z0-9]+/gi, '_')
+        .replace(/^_|_$/g, '');
+      const fileDate = toLocalDateStr();
+      const fileName = `${safeSchoolSlug}_Quote_${fileDate}.html`;
+
+      let grand = 0;
+      const rowsHtml = items.map((row, idx) => {
+        grand += row.total;
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(row.brand || '—')}</td>
+            <td><strong>${escapeHtml(row.instrument)}</strong></td>
+            <td>${escapeHtml(row.serial)}</td>
+            <td>${escapeHtml(row.work)}</td>
+            <td>${row.notes ? escapeHtml(row.notes) : '—'}</td>
+            <td style="text-align:right; font-weight:700;">$${row.total.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const standaloneDoc = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${escapeHtml(activeSchool)} — Repair Quote Sheet</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 28px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #1e3a5f; padding-bottom: 12px; margin-bottom: 18px; }
+  .header h1 { margin: 4px 0 0; font-size: 1.5rem; color: #1e3a5f; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+  th { background: #1e3a5f; color: #ffffff; padding: 10px; font-size: 0.78rem; border: 1px solid #1e3a5f; text-align: left; text-transform: uppercase; }
+  td { padding: 10px; border: 1px solid #cbd5e1; font-size: 0.86rem; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .total { text-align: right; font-size: 1.2rem; font-weight: 800; color: #1e3a5f; padding: 12px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div style="font-size:0.78rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:1px;">Repair Quote Sheet</div>
+      <h1>${escapeHtml(activeSchool)}</h1>
+    </div>
+    <div style="text-align:right; font-size:0.86rem; color:#475569;">
+      <div>Date: ${escapeHtml(dateStr)}</div>
+      <div>Total Instruments: ${items.length}</div>
+    </div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:36px;">#</th>
+        <th style="width:110px;">Brand</th>
+        <th style="width:140px;">Instrument</th>
+        <th style="width:120px;">Serial #</th>
+        <th>Work / Services &amp; Parts Quoted</th>
+        <th style="width:165px;">Notes</th>
+        <th style="width:95px; text-align:right;">Line Total</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <div class="total">Total Estimated Repair Cost: $${grand.toFixed(2)}</div>
+</body>
+</html>`;
+
+      const blob = new Blob([standaloneDoc], { type: 'text/html;charset=utf-8' });
+
+      // 1. iPadOS / iOS native Files & Print Share Sheet (allows "Save to Files", "Print", "Markup -> Save as PDF")
+      try {
+        const shareFile = new File([blob], fileName, { type: 'text/html' });
+        if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+          await navigator.share({
+            files: [shareFile],
+            title: `${activeSchool} Repair Quote`
+          });
+          showToast('Opened Files / Share sheet', false);
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      // 2. Direct file download fallback (opens Save/Files prompt in Safari & Desktop browsers)
+      try {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1200);
+        showToast(`Saved "${fileName}" to Files / Downloads`, false);
+      } catch (e) {}
+
+      // 3. Also trigger system print dialog if supported
+      try {
+        window.print();
+      } catch (e) {}
+    };
+
     window.copyExportTableText = function() {
-      if (!activeSchool || !schoolSheets[activeSchool]) return;
-      const rows = schoolSheets[activeSchool];
+      const items = (activeSchool && schoolSheets[activeSchool]) ? schoolSheets[activeSchool] : [];
       let grand = 0;
       const lines = [
         `REPAIR QUOTE SHEET — ${activeSchool}`,
         `Date: ${new Date().toLocaleDateString()}`,
-        `--------------------------------------------------`
+        `----------------------------------------`,
+        `#\tBrand\tInstrument\tSerial #\tServices & Parts\tNotes\tTotal`
       ];
 
-      rows.forEach((r, idx) => {
-        grand += Number(r.total) || 0;
-        const notePart = r.notes && r.notes.trim() ? ` | Notes: ${r.notes.trim()}` : '';
-        lines.push(`${idx + 1}. [${r.brand || 'No Brand'}] ${r.instrument} (S/N: ${r.serial}) — ${r.work}${notePart} | $${(Number(r.total) || 0).toFixed(2)}`);
+      items.forEach((r, i) => {
+        grand += r.total;
+        lines.push(`${i + 1}\t${r.brand || '—'}\t${r.instrument}\t${r.serial}\t${r.work}\t${r.notes || '—'}\t$${r.total.toFixed(2)}`);
       });
 
-      lines.push(`--------------------------------------------------`);
+      lines.push(`----------------------------------------`);
       lines.push(`TOTAL ESTIMATED REPAIR COST: $${grand.toFixed(2)}`);
 
-      navigator.clipboard.writeText(lines.join('\n')).then(() => {
-        showToast('Quote table copied to clipboard!', false);
-      }).catch(() => {
-        showToast('Unable to copy automatically — please use Print / Save PDF.', false);
-      });
+      const fullText = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullText).then(() => {
+          showToast('Quote table copied to clipboard!', false);
+        });
+      } else {
+        prompt('Copy quote table text below:', fullText);
+      }
     };
 
     /* =========================================================
-       VIEW 5: SHOP NOTES TAB
+       VIEW 5: SHOP NOTES & REMINDERS
        ========================================================= */
     function renderNotes() {
-      const openNotes = shopNotes.filter(n => !n.resolved);
-      document.getElementById('navNotesBadge').textContent = openNotes.length;
+      const openCount = shopNotes.filter(n => !n.resolved).length;
+      document.getElementById('navNotesBadge').textContent = openCount;
 
       const filtered = shopNotes
         .filter(n => {
           if (noteFilter === 'resolved') return !!n.resolved;
           if (n.resolved) return false;
-          if (noteFilter.startsWith('for-')) {
-            const target = noteFilter.replace('for-', '');
-            return n.forTech === target || n.forTech === 'Either';
-          }
+          if (noteFilter === 'for-Andrew') return n.forTech === 'Andrew' || n.forTech === 'Either';
+          if (noteFilter === 'for-Cole') return n.forTech === 'Cole' || n.forTech === 'Either';
+          if (noteFilter === 'for-Karla') return n.forTech === 'Karla' || n.forTech === 'Either';
+          if (noteFilter === 'for-Gabriel') return n.forTech === 'Gabriel' || n.forTech === 'Either';
           return true;
         })
         .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
       const grid = document.getElementById('notesGrid');
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">No shop notes in this view. Post a reminder above to notify the team on the home page!</div>`;
+        grid.innerHTML = `<div class="empty-state">No shop notes in this view. Post a reminder above to share it with the shop.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(n => `
         <article class="note-card ${n.pinned && !n.resolved ? 'pinned' : ''} ${n.resolved ? 'resolved' : ''}">
           <div>
-            <div class="badge-row">
-              ${n.pinned && !n.resolved ? `<span class="status-badge" style="background:var(--accent-brass-dim); color:var(--accent-brass);">📌 Pinned</span>` : ''}
-              ${n.dismissedFromHome && !n.resolved ? `<span class="status-badge" style="background:var(--bg-meta); color:var(--text-secondary);">Dismissed from Home</span>` : ''}
-              <span class="tech-pill tech-${escapeHtml(n.author)}" style="cursor:default;">From ${escapeHtml(n.author)}</span>
-              <span class="category-tag">To: ${n.forTech === 'Either' ? 'Whole Shop' : escapeHtml(n.forTech)}</span>
+            <div class="card-header" style="margin-bottom:8px;">
+              <div class="badge-row" style="margin:0;">
+                ${n.pinned && !n.resolved ? `<span class="status-badge" style="background:var(--accent-brass-dim); color:var(--accent-brass);">📌 Pinned</span>` : ''}
+                <span class="tech-pill tech-${escapeHtml(n.author)}" style="cursor:default;">From ${escapeHtml(n.author)}</span>
+                <span class="category-tag">To: ${n.forTech === 'Either' ? 'Whole Shop' : escapeHtml(n.forTech)}</span>
+                ${!n.resolved && n.dismissedFromHome ? `<span class="category-tag">Dismissed from Home</span>` : ''}
+                ${n.resolved ? `<span class="status-badge" style="background:var(--status-ok-bg); color:var(--status-ok);">✓ Completed${n.resolvedBy ? ' by ' + escapeHtml(n.resolvedBy) : ''}</span>` : ''}
+              </div>
+              <div style="display:flex; gap:2px;">
+                ${!n.resolved ? `<button type="button" class="btn-ghost" title="Pin/Unpin" onclick="togglePinNote('${n.id}')">📌</button>` : ''}
+                <button type="button" class="btn-ghost" title="Permanently Delete" onclick="deleteNotePermanently('${n.id}')">✕</button>
+              </div>
             </div>
-            ${n.title ? `<h3 class="duty-title" style="font-size:1.02rem; margin-bottom:6px;">${escapeHtml(n.title)}</h3>` : ''}
+            ${n.title ? `<h3 class="duty-title" style="font-size:1rem; margin-bottom:6px;">${escapeHtml(n.title)}</h3>` : ''}
             <p class="note-body">${escapeHtml(n.body)}</p>
           </div>
 
           <div class="note-footer">
-            <span>
-              ${n.resolved
-                ? `✓ Completed by <strong>${escapeHtml(n.resolvedBy || 'Shop')}</strong> (${escapeHtml(n.resolvedAt || '')})`
-                : (n.dismissedFromHome
-                    ? `Dismissed by ${escapeHtml(n.dismissedBy || 'Shop')} · ${escapeHtml(n.createdAt)}`
-                    : `Posted ${escapeHtml(n.createdAt)}`)}
-            </span>
-            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <span>Posted ${escapeHtml(n.createdAt)}${n.resolvedAt ? ` · Done ${escapeHtml(n.resolvedAt)}` : ''}</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${!n.resolved && n.dismissedFromHome ? `
+                <button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.78rem;" onclick="restoreToHome('${n.id}')">↑ Show on Home</button>
+              ` : ''}
               ${!n.resolved ? `
-                <button type="button" class="btn-ghost" style="padding:4px 8px; font-size:0.78rem;" onclick="togglePinNote('${n.id}')">${n.pinned ? 'Unpin' : '📌 Pin'}</button>
-                ${n.dismissedFromHome
-                  ? `<button type="button" class="btn-secondary" style="padding:4px 8px; font-size:0.78rem;" onclick="restoreToHome('${n.id}')">↑ Show on Home</button>`
-                  : `<button type="button" class="btn-rem-dismiss" style="padding:4px 8px; font-size:0.78rem;" onclick="dismissFromHome('${n.id}')">✕ Dismiss Home</button>`}
-                <button type="button" class="btn-rem-done" style="padding:4px 8px; font-size:0.78rem;" onclick="completeReminder('${n.id}')">✓ Complete</button>
+                <button type="button" class="btn-rem-done" onclick="completeReminder('${n.id}')">✓ Mark Completed</button>
               ` : `
-                <button type="button" class="btn-secondary" style="padding:4px 8px; font-size:0.78rem;" onclick="reopenNote('${n.id}')">↺ Reopen</button>
+                <button type="button" class="btn-secondary" style="padding:5px 9px; font-size:0.78rem;" onclick="reopenNote('${n.id}')">↺ Reopen</button>
               `}
-              <button type="button" class="btn-ghost" style="padding:4px 8px; font-size:0.78rem; color:var(--status-overdue);" onclick="deleteNotePermanently('${n.id}')" title="Delete permanently">🗑</button>
             </div>
           </div>
         </article>
@@ -6041,29 +6391,30 @@
 
       document.getElementById('noteForm').reset();
       saveAllState();
+      playChime('done');
       renderNotes();
       renderDuties();
-      showToast(`Reminder posted to Home Page by ${activeTech}`, false);
+      showToast('Reminder posted to top of home page', false);
     });
 
     window.togglePinNote = function(id) {
-      const note = shopNotes.find(n => n.id === id);
-      if (!note) return;
-      note.pinned = !note.pinned;
+      const n = shopNotes.find(item => item.id === id);
+      if (!n) return;
+      n.pinned = !n.pinned;
       saveAllState();
       renderNotes();
       renderDuties();
     };
 
     window.reopenNote = function(id) {
-      const note = shopNotes.find(n => n.id === id);
-      if (!note) return;
-      note.resolved = false;
-      note.resolvedBy = null;
-      note.resolvedAt = null;
-      note.dismissedFromHome = false;
-      note.dismissedBy = null;
-      note.dismissedAt = null;
+      const n = shopNotes.find(item => item.id === id);
+      if (!n) return;
+      n.resolved = false;
+      n.resolvedBy = null;
+      n.resolvedAt = null;
+      n.dismissedFromHome = false;
+      n.dismissedBy = null;
+      n.dismissedAt = null;
       saveAllState();
       renderNotes();
       renderDuties();
@@ -6078,64 +6429,264 @@
     });
 
     /* =========================================================
-       VIEW 2: SHOP SUPPLIES LOGIC
+       VIEW 6: HOW TO MANUAL & VIEW 2: SHOP SUPPLIES LOGIC
        ========================================================= */
-    function renderSupplies() {
-      const searchQ = (document.getElementById('supplySearch')?.value || '').trim().toLowerCase();
-      let lowCount = 0;
-      let outCount = 0;
-      benchSupplies.forEach(s => {
-        if (s.qty <= 0) outCount++;
-        else if (s.qty <= s.min) lowCount++;
+    function initManualAndSupplies() {
+      const subNav = document.getElementById('manualSubNav');
+      if (subNav) {
+        subNav.addEventListener('click', (e) => {
+          const btn = e.target.closest('.manual-subtab');
+          if (!btn) return;
+          document.querySelectorAll('.manual-subtab').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.manual-subview').forEach(v => v.classList.remove('active'));
+          btn.classList.add('active');
+          const target = document.getElementById(btn.dataset.msub);
+          if (target) target.classList.add('active');
+        });
+      }
+
+      document.getElementById('procFilters').addEventListener('click', (e) => {
+        if (!e.target.classList.contains('pill')) return;
+        document.querySelectorAll('#procFilters .pill').forEach(p => p.classList.remove('active'));
+        e.target.classList.add('active');
+        procCat = e.target.dataset.cat;
+        renderProcedures();
+      });
+      document.getElementById('procSearch').addEventListener('input', renderProcedures);
+
+      document.getElementById('diagFilters').addEventListener('click', (e) => {
+        if (!e.target.classList.contains('pill')) return;
+        document.querySelectorAll('#diagFilters .pill').forEach(p => p.classList.remove('active'));
+        e.target.classList.add('active');
+        diagInst = e.target.dataset.inst;
+        renderDiagnostics();
+      });
+      document.getElementById('diagSearch').addEventListener('input', renderDiagnostics);
+
+      document.getElementById('supplyFilters').addEventListener('click', (e) => {
+        if (!e.target.classList.contains('pill')) return;
+        document.querySelectorAll('#supplyFilters .pill').forEach(p => p.classList.remove('active'));
+        e.target.classList.add('active');
+        supplyCat = e.target.dataset.scat;
+        renderSupplies();
+      });
+      document.getElementById('supplySearch').addEventListener('input', renderSupplies);
+      document.getElementById('btnSupplyLowOnly').addEventListener('click', (e) => {
+        supplyLowOnly = !supplyLowOnly;
+        e.target.classList.toggle('active', supplyLowOnly);
+        renderSupplies();
       });
 
-      const alertTotal = lowCount + outCount;
-      const navBadge = document.getElementById('navSuppliesAlertBadge');
-      if (navBadge) {
-        navBadge.textContent = `${alertTotal} Alert${alertTotal === 1 ? '' : 's'}`;
-        navBadge.style.display = alertTotal > 0 ? 'inline-block' : 'none';
+      document.getElementById('openAddSupplyBtn').addEventListener('click', () => openSupplyModal());
+      document.getElementById('closeSupplyModalBtn').addEventListener('click', () => {
+        document.getElementById('supplyModalBackdrop').classList.remove('open');
+      });
+
+      document.getElementById('supplyForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editSupplyId').value;
+        const itemData = {
+          name: document.getElementById('supName').value.trim(),
+          cat: document.getElementById('supCat').value,
+          qty: Math.max(0, parseInt(document.getElementById('supQty').value, 10) || 0),
+          min: Math.max(0, parseInt(document.getElementById('supMin').value, 10) || 0),
+          unit: document.getElementById('supUnit').value.trim() || 'pcs',
+          note: document.getElementById('supNote').value.trim()
+        };
+        if (editId) {
+          const idx = benchSupplies.findIndex(s => s.id === editId);
+          if (idx > -1) benchSupplies[idx] = { ...benchSupplies[idx], ...itemData };
+        } else {
+          benchSupplies.unshift({ id: 'sup-' + Date.now(), ...itemData });
+        }
+        saveAllState();
+        document.getElementById('supplyModalBackdrop').classList.remove('open');
+        renderSupplies();
+        showToast('Shop supply saved', false);
+      });
+
+      document.getElementById('resetSupplyDefaultsBtn').addEventListener('click', () => {
+        if (!confirm('Reset Shop Supplies list to default shop inventory?')) return;
+        benchSupplies = getDefaultBenchSupplies();
+        saveAllState();
+        renderSupplies();
+        showToast('Shop supplies reset', false);
+      });
+
+      document.getElementById('exportSupplyCsvBtn').addEventListener('click', exportSuppliesCsv);
+
+      const screwInput = document.getElementById('calcScrewNum');
+      const micInput = document.getElementById('calcMicIn');
+      const calcOut = document.getElementById('calcOutput');
+
+      const drillMap = {
+        0: '0×80 uses #56 Drill',
+        1: '1×72 or 1×64 uses #52 Drill',
+        2: '2×64 or 2×56 uses #48 Drill (#50 for brass/wood)',
+        3: '3×48 uses #44 Drill; 3×56 uses #45 Drill',
+        4: '4×48 uses #40 Drill',
+        5: '5×40 uses #36 Drill',
+        6: '6×32 uses #33 Drill; 6×40 uses #32 Drill',
+        8: '8×32 uses #28 Drill',
+        10: '10×32 uses #21 Drill; 10×24 uses #23 Drill',
+        12: '12×28 uses #15 Drill',
+        14: '1/4"×20 uses #7 Drill'
+      };
+
+      screwInput.addEventListener('input', () => {
+        const n = parseInt(screwInput.value, 10);
+        if (isNaN(n) || n < 0) return;
+        const dia = (n * 0.013 + 0.060).toFixed(3);
+        micInput.value = dia;
+        const hint = drillMap[n] ? ` (${drillMap[n]})` : '';
+        calcOut.textContent = `#${n} Screw = ${dia}" Major Diameter${hint}`;
+      });
+
+      micInput.addEventListener('input', () => {
+        const d = parseFloat(micInput.value);
+        if (isNaN(d) || d < 0.05) return;
+        const estNum = Math.round((d - 0.060) / 0.013);
+        const exactDia = (estNum * 0.013 + 0.060).toFixed(3);
+        const hint = drillMap[estNum] ? ` — ${drillMap[estNum]}` : '';
+        calcOut.textContent = `Nearest Standard Size: #${estNum} Screw (Exact Major Dia: ${exactDia}")${hint}`;
+      });
+
+      renderProcedures();
+      renderDiagnostics();
+      renderSupplies();
+    }
+
+    function renderProcedures() {
+      const q = document.getElementById('procSearch').value.trim().toLowerCase();
+      const filtered = BENCH_PROCEDURES.filter(p => {
+        const matchCat = procCat === 'All' || p.category === procCat;
+        const matchText = !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.summary.toLowerCase().includes(q) ||
+          p.steps.some(s => s.toLowerCase().includes(q));
+        return matchCat && matchText;
+      });
+
+      const list = document.getElementById('procList');
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state">No procedures match that filter.</div>`;
+        return;
       }
+
+      list.innerHTML = filtered.map(p => `
+        <div class="manual-card" onclick="this.classList.toggle('open')">
+          <div class="manual-card-header">
+            <div>
+              <div class="badge-row" style="margin-bottom:5px;">
+                <span class="status-badge" style="background:var(--accent-brass-dim); color:var(--accent-brass);">${escapeHtml(p.category)}</span>
+                <span class="category-tag">${escapeHtml(p.source)}</span>
+              </div>
+              <div class="duty-title" style="font-size:1.02rem;">${escapeHtml(p.title)}</div>
+              <div class="duty-notes">${escapeHtml(p.summary)}</div>
+            </div>
+            <button type="button" class="btn-secondary" style="padding:5px 10px; font-size:0.78rem; flex-shrink:0;">Steps ▾</button>
+          </div>
+          <div class="manual-card-body" onclick="event.stopPropagation()">
+            <h4>Bench Procedure</h4>
+            <ol>${p.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+            ${p.warning ? `<div class="manual-callout"><strong>⚠ Shop Caution:</strong> ${escapeHtml(p.warning)}</div>` : ''}
+            ${p.tip ? `<div class="manual-callout tip"><strong>✓ Pro Tip:</strong> ${escapeHtml(p.tip)}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDiagnostics() {
+      const q = document.getElementById('diagSearch').value.trim().toLowerCase();
+      const filtered = BENCH_DIAGNOSTICS.filter(d => {
+        const matchInst = diagInst === 'All' || d.instrument === diagInst;
+        const matchText = !q ||
+          d.symptom.toLowerCase().includes(q) ||
+          d.cause.toLowerCase().includes(q) ||
+          d.fix.toLowerCase().includes(q);
+        return matchInst && matchText;
+      });
+
+      const list = document.getElementById('diagList');
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state">No diagnostic entries match that symptom.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(d => `
+        <div class="manual-card">
+          <div class="badge-row" style="margin-bottom:6px;">
+            <span class="status-badge" style="background:var(--tech-andrew-bg); color:var(--tech-andrew);">${escapeHtml(d.instrument)}</span>
+            <span class="category-tag">${escapeHtml(d.source)}</span>
+          </div>
+          <div class="duty-title" style="font-size:1rem; margin-bottom:6px;">${escapeHtml(d.symptom)}</div>
+          <div style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:6px;"><strong>Likely Cause:</strong> ${escapeHtml(d.cause)}</div>
+          <div style="font-size:0.88rem; color:var(--status-ok); background:var(--status-ok-bg); padding:9px 12px; border-radius:var(--radius-sm);">
+            <strong>Bench Fix:</strong> ${escapeHtml(d.fix)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSupplies() {
+      const q = document.getElementById('supplySearch').value.trim().toLowerCase();
+      let lowCount = 0;
+      let outCount = 0;
+
+      benchSupplies.forEach(s => {
+        if (s.qty === 0) outCount++;
+        else if (s.qty <= s.min) lowCount++;
+      });
 
       document.getElementById('supStatTotal').textContent = benchSupplies.length;
       document.getElementById('supStatLow').textContent = lowCount;
       document.getElementById('supStatOut').textContent = outCount;
 
+      const alertTotal = lowCount + outCount;
+      const badge = document.getElementById('navSuppliesAlertBadge');
+      if (badge) {
+        badge.style.display = alertTotal > 0 ? 'inline-block' : 'none';
+        badge.textContent = `${alertTotal} Low`;
+      }
+
       const filtered = benchSupplies.filter(s => {
-        if (supplyCat !== 'All' && s.cat !== supplyCat) return false;
-        if (supplyLowOnly && s.qty > s.min) return false;
-        if (searchQ && !`${s.name} ${s.cat} ${s.note || ''}`.toLowerCase().includes(searchQ)) return false;
-        return true;
+        const matchCat = supplyCat === 'All' || s.cat === supplyCat;
+        const matchLow = !supplyLowOnly || s.qty <= s.min;
+        const matchText = !q ||
+          s.name.toLowerCase().includes(q) ||
+          (s.note && s.note.toLowerCase().includes(q));
+        return matchCat && matchLow && matchText;
       });
 
-      const listEl = document.getElementById('supplyList');
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-state">No shop supplies match your current search or filter.</div>`;
+      const list = document.getElementById('supplyList');
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="empty-state">No shop supplies match your current filter.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(s => {
-        const isOut = s.qty <= 0;
+      list.innerHTML = filtered.map(s => {
+        const isOut = s.qty === 0;
         const isLow = !isOut && s.qty <= s.min;
-        const statusCls = isOut ? 'out-stock' : (isLow ? 'low-stock' : '');
+        const cardCls = isOut ? 'out-stock' : (isLow ? 'low-stock' : '');
         const badgeCls = isOut ? 'stock-out' : (isLow ? 'stock-low' : 'stock-ok');
-        const badgeTxt = isOut ? 'OUT (0)' : (isLow ? `LOW (${s.qty} ${escapeHtml(s.unit)})` : `${s.qty} ${escapeHtml(s.unit)}`);
+        const statusText = isOut ? 'OUT OF STOCK' : (isLow ? 'LOW — REORDER' : 'IN STOCK');
 
         return `
-          <div class="supply-card ${statusCls}">
+          <div class="supply-card ${cardCls}">
             <div style="flex:1; min-width:220px;">
               <div class="badge-row" style="margin-bottom:4px;">
+                <span class="stock-badge ${badgeCls}" style="font-size:0.72rem; padding:2px 8px;">${statusText}</span>
                 <span class="category-tag">${escapeHtml(s.cat)}</span>
-                <span class="stock-badge ${badgeCls}">${badgeTxt}</span>
-                <span style="font-size:0.76rem; color:var(--text-muted);">Reorder ≤ ${s.min}</span>
               </div>
-              <div style="font-weight:700; font-size:0.98rem;">${escapeHtml(s.name)}</div>
-              ${s.note ? `<div style="font-size:0.8rem; color:var(--text-secondary); margin-top:2px;">${escapeHtml(s.note)}</div>` : ''}
+              <div class="duty-title" style="font-size:0.98rem;">${escapeHtml(s.name)}</div>
+              <div class="duty-notes" style="margin-top:3px;">Reorder at ≤ ${s.min} ${escapeHtml(s.unit)}${s.note ? ' · ' + escapeHtml(s.note) : ''}</div>
             </div>
-            <div class="qty-controls">
-              <button type="button" class="btn-take" ${s.qty <= 0 ? 'disabled' : ''} onclick="adjustSupplyQty('${s.id}', -1)">−1</button>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-take" onclick="adjustSupplyQty('${s.id}', -1)">−1</button>
+              <span style="min-width:74px; text-align:center; font-weight:800; font-size:0.95rem;">${s.qty} ${escapeHtml(s.unit)}</span>
               <button type="button" class="btn-add-stock" onclick="adjustSupplyQty('${s.id}', 1)">+1</button>
-              <button type="button" class="btn-secondary" style="padding:7px 9px;" onclick="openEditSupplyModal('${s.id}')" title="Edit">✎</button>
-              <button type="button" class="btn-ghost" style="padding:7px 8px; color:var(--status-overdue);" onclick="deleteSupply('${s.id}')" title="Delete">✕</button>
+              <button type="button" class="btn-ghost" title="Edit Supply" onclick="openSupplyModal('${s.id}')">✎</button>
+              <button type="button" class="btn-ghost" title="Delete Supply" onclick="deleteSupplyItem('${s.id}')">✕</button>
             </div>
           </div>
         `;
@@ -6145,26 +6696,13 @@
     window.adjustSupplyQty = function(id, delta) {
       const item = benchSupplies.find(s => s.id === id);
       if (!item) return;
-      item.qty = Math.max(0, Number(item.qty) + delta);
+      item.qty = Math.max(0, (Number(item.qty) || 0) + delta);
       saveAllState();
+      playChime(delta < 0 ? 'take' : 'done');
       renderSupplies();
     };
 
-    window.openEditSupplyModal = function(id) {
-      const item = benchSupplies.find(s => s.id === id);
-      if (!item) return;
-      document.getElementById('supplyModalTitle').textContent = 'Edit Shop Supply';
-      document.getElementById('editSupplyId').value = item.id;
-      document.getElementById('supName').value = item.name;
-      document.getElementById('supCat').value = item.cat;
-      document.getElementById('supQty').value = item.qty;
-      document.getElementById('supMin').value = item.min;
-      document.getElementById('supUnit').value = item.unit || 'pcs';
-      document.getElementById('supNote').value = item.note || '';
-      document.getElementById('supplyModalBackdrop').classList.add('open');
-    };
-
-    window.deleteSupply = function(id) {
+    window.deleteSupplyItem = function(id) {
       const item = benchSupplies.find(s => s.id === id);
       if (!item || !confirm(`Remove "${item.name}" from Shop Supplies?`)) return;
       benchSupplies = benchSupplies.filter(s => s.id !== id);
@@ -6172,256 +6710,96 @@
       renderSupplies();
     };
 
-    document.getElementById('openAddSupplyBtn').addEventListener('click', () => {
-      document.getElementById('supplyModalTitle').textContent = 'Add Shop Supply';
+    window.openSupplyModal = function(id = null) {
+      const modal = document.getElementById('supplyModalBackdrop');
       document.getElementById('supplyForm').reset();
-      document.getElementById('editSupplyId').value = '';
-      document.getElementById('supQty').value = 10;
-      document.getElementById('supMin').value = 5;
-      document.getElementById('supUnit').value = 'pcs';
-      document.getElementById('supplyModalBackdrop').classList.add('open');
-    });
-
-    document.getElementById('closeSupplyModalBtn').addEventListener('click', () => {
-      document.getElementById('supplyModalBackdrop').classList.remove('open');
-    });
-
-    document.getElementById('supplyForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const editId = document.getElementById('editSupplyId').value;
-      const entry = {
-        id: editId || ('sup-' + Date.now()),
-        name: document.getElementById('supName').value.trim(),
-        cat: document.getElementById('supCat').value,
-        qty: Math.max(0, parseInt(document.getElementById('supQty').value, 10) || 0),
-        min: Math.max(0, parseInt(document.getElementById('supMin').value, 10) || 0),
-        unit: document.getElementById('supUnit').value.trim() || 'pcs',
-        note: document.getElementById('supNote').value.trim()
-      };
-
-      if (editId) {
-        const idx = benchSupplies.findIndex(s => s.id === editId);
-        if (idx !== -1) benchSupplies[idx] = entry;
+      if (id) {
+        const s = benchSupplies.find(x => x.id === id);
+        if (!s) return;
+        document.getElementById('supplyModalTitle').textContent = 'Edit Shop Supply';
+        document.getElementById('editSupplyId').value = s.id;
+        document.getElementById('supName').value = s.name;
+        document.getElementById('supCat').value = s.cat;
+        document.getElementById('supQty').value = s.qty;
+        document.getElementById('supMin').value = s.min;
+        document.getElementById('supUnit').value = s.unit;
+        document.getElementById('supNote').value = s.note || '';
       } else {
-        benchSupplies.unshift(entry);
+        document.getElementById('supplyModalTitle').textContent = 'Add Shop Supply';
+        document.getElementById('editSupplyId').value = '';
+        document.getElementById('supQty').value = 10;
+        document.getElementById('supMin').value = 5;
+        document.getElementById('supUnit').value = 'pcs';
       }
+      modal.classList.add('open');
+    };
 
-      document.getElementById('supplyModalBackdrop').classList.remove('open');
-      saveAllState();
-      renderSupplies();
-      showToast('Shop supply saved', false);
-    });
-
-    document.getElementById('supplySearch').addEventListener('input', renderSupplies);
-
-    document.getElementById('btnSupplyLowOnly').addEventListener('click', () => {
-      supplyLowOnly = !supplyLowOnly;
-      document.getElementById('btnSupplyLowOnly').classList.toggle('active', supplyLowOnly);
-      renderSupplies();
-    });
-
-    document.getElementById('supplyFilters').addEventListener('click', (e) => {
-      if (!e.target.classList.contains('pill')) return;
-      document.querySelectorAll('#supplyFilters .pill').forEach(p => p.classList.remove('active'));
-      e.target.classList.add('active');
-      supplyCat = e.target.dataset.scat;
-      renderSupplies();
-    });
-
-    document.getElementById('resetSupplyDefaultsBtn').addEventListener('click', () => {
-      if (!confirm('Restore default bench supply list?')) return;
-      benchSupplies = getDefaultBenchSupplies();
-      saveAllState();
-      renderSupplies();
-      showToast('Default bench supplies restored', false);
-    });
-
-    document.getElementById('exportSupplyCsvBtn').addEventListener('click', () => {
-      const rows = [['Category', 'Supply Item', 'Qty', 'Unit', 'Reorder Min', 'Status', 'Notes']];
+    function exportSuppliesCsv() {
+      const rows = [['Supply Item', 'Category', 'Qty On Hand', 'Reorder Point', 'Unit', 'Status', 'Notes']];
       benchSupplies.forEach(s => {
-        const st = s.qty <= 0 ? 'OUT OF STOCK' : (s.qty <= s.min ? 'LOW STOCK' : 'OK');
-        rows.push([s.cat, s.name, s.qty, s.unit, s.min, st, s.note || '']);
+        const status = s.qty === 0 ? 'OUT OF STOCK' : (s.qty <= s.min ? 'LOW STOCK' : 'OK');
+        rows.push([
+          `"${s.name.replace(/"/g, '""')}"`,
+          `"${s.cat}"`,
+          s.qty,
+          s.min,
+          `"${s.unit}"`,
+          status,
+          `"${(s.note || '').replace(/"/g, '""')}"`
+        ]);
       });
-      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `BenchCheck_Shop_Supplies_${toLocalDateStr()}.csv`;
+      a.download = `BenchCheck_Supplies_${toLocalDateStr()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-    });
-
-    /* =========================================================
-       VIEW 6: HOW TO MANUAL LOGIC
-       ========================================================= */
-    document.getElementById('manualSubNav').addEventListener('click', (e) => {
-      const btn = e.target.closest('.manual-subtab');
-      if (!btn) return;
-      document.querySelectorAll('.manual-subtab').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelectorAll('.manual-subview').forEach(v => v.classList.remove('active'));
-      document.getElementById(btn.dataset.msub).classList.add('active');
-    });
-
-    function renderManualProcedures() {
-      const searchQ = (document.getElementById('procSearch')?.value || '').trim().toLowerCase();
-      const filtered = BENCH_PROCEDURES.filter(p => {
-        if (procCat !== 'All' && p.category !== procCat) return false;
-        if (searchQ && !`${p.title} ${p.summary} ${p.steps.join(' ')}`.toLowerCase().includes(searchQ)) return false;
-        return true;
-      });
-
-      const listEl = document.getElementById('procList');
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-state">No procedures matched your search.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(p => `
-        <div class="manual-card" onclick="this.classList.toggle('open')">
-          <div class="manual-card-header">
-            <div>
-              <div class="badge-row" style="margin-bottom:4px;">
-                <span class="category-tag">${escapeHtml(p.category)}</span>
-                <span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(p.source)}</span>
-              </div>
-              <div style="font-weight:700; font-size:1.02rem;">${escapeHtml(p.title)}</div>
-              <div style="font-size:0.84rem; color:var(--text-secondary); margin-top:3px;">${escapeHtml(p.summary)}</div>
-            </div>
-            <span style="color:var(--accent-brass); font-weight:800;">▼</span>
-          </div>
-          <div class="manual-card-body" onclick="event.stopPropagation()">
-            <h4>Bench Procedure Steps</h4>
-            <ol>${p.steps.map(st => `<li>${st}</li>`).join('')}</ol>
-            ${p.warning ? `<div class="manual-callout"><strong>⚠ Bench Caution:</strong> ${escapeHtml(p.warning)}</div>` : ''}
-            ${p.tip ? `<div class="manual-callout tip"><strong>💡 Bench Tip:</strong> ${escapeHtml(p.tip)}</div>` : ''}
-          </div>
-        </div>
-      `).join('');
     }
 
-    document.getElementById('procFilters').addEventListener('click', (e) => {
-      if (!e.target.classList.contains('pill')) return;
-      document.querySelectorAll('#procFilters .pill').forEach(p => p.classList.remove('active'));
-      e.target.classList.add('active');
-      procCat = e.target.dataset.cat;
-      renderManualProcedures();
-    });
-    document.getElementById('procSearch').addEventListener('input', renderManualProcedures);
-
-    function renderManualDiagnostics() {
-      const searchQ = (document.getElementById('diagSearch')?.value || '').trim().toLowerCase();
-      const filtered = BENCH_DIAGNOSTICS.filter(d => {
-        if (diagInst !== 'All' && d.instrument !== diagInst) return false;
-        if (searchQ && !`${d.instrument} ${d.symptom} ${d.cause} ${d.fix}`.toLowerCase().includes(searchQ)) return false;
-        return true;
-      });
-
-      const listEl = document.getElementById('diagList');
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-state">No diagnostic symptoms matched your search.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(d => `
-        <div class="manual-card open">
-          <div class="badge-row" style="margin-bottom:6px;">
-            <span class="status-badge" style="background:var(--status-today-bg); color:var(--status-today);">${escapeHtml(d.instrument)}</span>
-            <span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(d.source)}</span>
-          </div>
-          <div style="font-weight:800; font-size:0.98rem; margin-bottom:6px;">Symptom: ${escapeHtml(d.symptom)}</div>
-          <div style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:6px;">
-            <strong>Probable Cause:</strong> ${escapeHtml(d.cause)}
-          </div>
-          <div style="font-size:0.88rem; background:var(--bg-meta); padding:9px 11px; border-radius:var(--radius-sm); border:1px solid var(--border);">
-            <strong style="color:var(--status-ok);">✓ Bench Fix:</strong> ${escapeHtml(d.fix)}
-          </div>
-        </div>
-      `).join('');
-    }
-
-    document.getElementById('diagFilters').addEventListener('click', (e) => {
-      if (!e.target.classList.contains('pill')) return;
-      document.querySelectorAll('#diagFilters .pill').forEach(p => p.classList.remove('active'));
-      e.target.classList.add('active');
-      diagInst = e.target.dataset.inst;
-      renderManualDiagnostics();
-    });
-    document.getElementById('diagSearch').addEventListener('input', renderManualDiagnostics);
-
-    const calcScrewNum = document.getElementById('calcScrewNum');
-    const calcMicIn = document.getElementById('calcMicIn');
-    const calcOutput = document.getElementById('calcOutput');
-
-    calcScrewNum.addEventListener('input', () => {
-      const n = parseFloat(calcScrewNum.value);
-      if (isNaN(n) || n < 0) return;
-      const dia = (n * 0.013 + 0.060).toFixed(3);
-      calcMicIn.value = dia;
-      calcOutput.textContent = `#${n} Screw = ${dia}" Major Diameter (Formula: ${n} × 0.013 + 0.060")`;
-    });
-
-    calcMicIn.addEventListener('input', () => {
-      const d = parseFloat(calcMicIn.value);
-      if (isNaN(d) || d < 0.05) return;
-      const est = ((d - 0.060) / 0.013).toFixed(1);
-      calcOutput.textContent = `${d.toFixed(3)}" Diameter ≈ Screw Size #${est}`;
-    });
-
     /* =========================================================
-       TOAST & GLOBAL UNDO
+       TOAST & UNDO
        ========================================================= */
-    function showToast(msg, canUndo = false) {
-      document.getElementById('toastMsg').textContent = msg;
-      document.getElementById('undoBtn').style.display = canUndo ? 'inline-flex' : 'none';
-      const toast = document.getElementById('toast');
-      toast.classList.add('show');
+    const toastEl = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    const undoBtn = document.getElementById('undoBtn');
+
+    function showToast(msg, allowUndo) {
+      toastMsg.textContent = msg;
+      undoBtn.style.display = allowUndo ? 'inline-flex' : 'none';
+      toastEl.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 5200);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4800);
     }
 
-    document.getElementById('undoBtn').addEventListener('click', () => {
+    undoBtn.addEventListener('click', () => {
       if (!lastUndoAction) return;
       if (lastUndoAction.type === 'duty') {
         duties = lastUndoAction.duties;
         logs = lastUndoAction.logs;
-        saveAllState();
         renderDuties();
       } else if (lastUndoAction.type === 'inventory') {
         invParts = lastUndoAction.invParts;
         invLogs = lastUndoAction.invLogs;
-        saveAllState();
         renderInventory();
       } else if (lastUndoAction.type === 'notes_and_logs') {
         shopNotes = lastUndoAction.shopNotes;
         logs = lastUndoAction.logs;
-        saveAllState();
         renderNotes();
         renderDuties();
       }
+      saveAllState();
       lastUndoAction = null;
-      document.getElementById('toast').classList.remove('show');
+      toastEl.classList.remove('show');
     });
 
     /* =========================================================
-       DATA BACKUP / IMPORT / RESET
+       BACKUP / DATA MODAL
        ========================================================= */
     const backupModal = document.getElementById('backupModalBackdrop');
     document.getElementById('backupBtn').addEventListener('click', () => {
       document.getElementById('backupShopIdLabel').textContent = shopId;
-      document.getElementById('backupJsonBox').value = JSON.stringify({
-        duties,
-        logs,
-        invCategories,
-        invBrandsByCat,
-        invParts,
-        invLogs,
-        shopNotes,
-        pricelist,
-        benchSupplies,
-        schoolSheets
-      }, null, 2);
+      document.getElementById('backupJsonBox').value = JSON.stringify(serializeShopState(), null, 2);
       backupModal.classList.add('open');
     });
 
@@ -6430,8 +6808,8 @@
     document.getElementById('copyJsonBtn').addEventListener('click', () => {
       const box = document.getElementById('backupJsonBox');
       box.select();
-      navigator.clipboard.writeText(box.value);
-      showToast('Shop backup JSON copied to clipboard!', false);
+      navigator.clipboard?.writeText(box.value);
+      showToast('Shop backup JSON copied to clipboard', false);
     });
 
     document.getElementById('importJsonBtn').addEventListener('click', () => {
@@ -6440,14 +6818,14 @@
         applyShopPayload(parsed);
         saveAllState();
         backupModal.classList.remove('open');
-        showToast('Shop backup loaded & synced!', false);
-      } catch (e) {
-        alert('Invalid JSON data.');
+        showToast('Shop data imported & synced!', false);
+      } catch (err) {
+        alert('Invalid JSON format. Please check the pasted text.');
       }
     });
 
     document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
-      if (!confirm('Reset all Duties, Shop Supplies, Parts Inventory, Pricelist, Repair Quote Sheets, and Notes back to defaults?')) return;
+      if (!confirm('Reset all duties, supplies, parts, prices, quote sheets, and notes back to defaults?')) return;
       duties = getDefaultDuties();
       logs = [];
       invCategories = getDefaultCategories();
@@ -6459,6 +6837,8 @@
       benchSupplies = getDefaultBenchSupplies();
       schoolSheets = {};
       activeSchool = '';
+      clearEditQuoteState();
+      document.getElementById('schoolNameInput').value = '';
       activeInvCategory = invCategories[0];
       syncEstimatorFromPricelist(true);
       saveAllState();
@@ -6470,17 +6850,16 @@
       renderSupplies();
       refreshSchoolControls();
       renderSchoolSheet();
-      showToast('Reset to shop defaults!', false);
     });
 
-    // Initial render + Live Sync bootstrap
+    /* =========================================================
+       INITIALIZE APP
+       ========================================================= */
     renderDuties();
     renderInventory();
     renderPricelist();
     renderNotes();
-    renderSupplies();
-    renderManualProcedures();
-    renderManualDiagnostics();
+    initManualAndSupplies();
     initSchoolEstimator();
     connectFirestoreRoom();
   </script>
